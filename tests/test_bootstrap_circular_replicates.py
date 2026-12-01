@@ -21,12 +21,19 @@ import pandas as pd
 import pytest
 import xarray as xr
 from xclim.core.bootstrapping import BOOTSTRAP_DIM, build_bootstrap_year_da
+from xclim.core.bootstrapping import percentile_bootstrap as xclim_bootstrap
 
 import icclim
 from icclim import build_threshold
 from icclim._core.generic import bootstrap as bs
 from icclim._core.generic.bootstrap_primitives import build_bootstrap_prepared_inputs
-from icclim._core.generic.threshold.percentile import _circular_percentile_doy
+from icclim._core.generic.threshold.circular_bootstrap import (
+    percentile_bootstrap as circular_bootstrap,
+)
+from icclim._core.generic.threshold.percentile import (
+    _circular_percentile_doy,
+    _resample_doy_exact,
+)
 
 pytestmark = pytest.mark.filterwarnings("ignore")
 
@@ -184,3 +191,38 @@ def test_paths_agree_on_constant_data_with_spikes(monkeypatch, window) -> None:
     safe = _count(study, "safe", "year", 4, window, monkeypatch)
     np.testing.assert_array_equal(default, safe)
     np.testing.assert_allclose(compiled, default, rtol=1e-12, atol=0)
+
+
+def _replicate_graph_tasks(bootstrap_decorator, n_base: int, window: int) -> int:
+    """Number of dask tasks of the bootstrap of one study, lazily (nothing is computed)."""
+    study = _study(n_base + 3, "float32", "datetime", n_points=20)
+    study = study.chunk({"time": -1, "x": 10})  # 2 chunks of grid points
+    reference = study.sel(time=slice(*_base(n_base)))
+    nominal = _circular_percentile_doy(
+        reference, window=window, per=[90.0], alpha=1 / 3, beta=1 / 3
+    ).load()
+
+    @bootstrap_decorator
+    def exceedance(da, per, freq, bootstrap):
+        mask = da > _resample_doy_exact(per, da)
+        mask.attrs["units"] = "1"
+        return mask
+
+    result = exceedance(study, nominal, freq="YS", bootstrap=True)
+    return len(result.__dask_graph__())
+
+
+def test_replicate_graph_is_not_larger_than_the_one_of_xclim() -> None:
+    """The percentiles of the replicates are computed block by block, like xclim.
+
+    Called directly on dask arrays, the circular window (padding of the time axis,
+    rolling window and unstack) made a graph 17 times larger than xclim's for 30 base
+    years, a window of 5 days and 2 chunks of grid points (1,397,255 tasks against
+    80,127 for the whole lazy bootstrap; 44 times for one replicate step with 4
+    chunks), which made the reference and exact paths slower and, for the reference
+    path, impossible to run on a large grid. Now the two graphs are equal; the factor
+    of 2 leaves a margin.
+    """
+    n_circular = _replicate_graph_tasks(circular_bootstrap, 30, 5)
+    n_xclim = _replicate_graph_tasks(xclim_bootstrap, 30, 5)
+    assert n_circular <= 2 * n_xclim
