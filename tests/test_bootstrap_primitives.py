@@ -1031,6 +1031,66 @@ def test_cftime_numeric_threshold_aggregate_matches_reference(
     )
 
 
+@pytest.mark.parametrize("chunked", [False, True])
+def test_deficit_compiled_bootstrap_applies_threshold_min_value(
+    monkeypatch: pytest.MonkeyPatch,
+    chunked: bool,
+) -> None:
+    time = xr.date_range("1990-01-01", "1996-12-31", freq="D")
+    values = np.zeros(len(time), dtype=np.float64)
+    in_base = (time.year >= 1993) & (time.year <= 1995)
+    # In-base years alternate 10 mm/day (wet) and 0 mm/day (dry); with a 3-day
+    # window every day has at least one wet day per year, so the wet-day 90th
+    # percentile is 10 mm/day everywhere. Out-of-base years alternate 5 mm/day
+    # and 0 mm/day, so only wet days (>= 1 mm/day) contribute a 5 mm/day deficit.
+    values[in_base] = np.where(np.arange(in_base.sum()) % 2 == 0, 10.0, 0.0)
+    values[~in_base] = np.where(np.arange((~in_base).sum()) % 2 == 0, 5.0, 0.0)
+    pr = xr.DataArray(
+        values,
+        dims="time",
+        coords={"time": time},
+        name="pr",
+        attrs={"units": "mm/day"},
+    )
+    in_files = pr.chunk({"time": 365}).to_dataset() if chunked else pr.to_dataset()
+    threshold = build_threshold(
+        "90 doy_per",
+        reference_period=("1993-01-01", "1995-12-31"),
+        doy_window_width=3,
+        threshold_min_value="1 mm/day",
+    )
+    common_kwargs = {
+        "in_files": in_files,
+        "var_name": "pr",
+        "threshold": threshold,
+        "slice_mode": "year",
+    }
+
+    monkeypatch.setenv("ICCLIM_BOOTSTRAP_MODE", "default")
+    reference = icclim.deficit(**common_kwargs).compute()
+    monkeypatch.setenv("ICCLIM_BOOTSTRAP_MODE", "safe")
+    exact = icclim.deficit(**common_kwargs).compute()
+    monkeypatch.delenv("ICCLIM_BOOTSTRAP_MODE")
+    optimized = icclim.deficit(**common_kwargs).compute()
+
+    expected_by_year = np.array(
+        [
+            np.sum(
+                np.where(
+                    values[time.year == year] >= 1.0,
+                    10.0 - values[time.year == year],
+                    0.0,
+                )
+            )
+            for year in range(1990, 1997)
+        ],
+        dtype=np.float64,
+    )
+    np.testing.assert_allclose(optimized["deficit"].squeeze().values, expected_by_year)
+    xr.testing.assert_allclose(optimized["deficit"], reference["deficit"])
+    xr.testing.assert_allclose(optimized["deficit"], exact["deficit"])
+
+
 @pytest.mark.parametrize(
     "calendar",
     ["360_day", "365_day", "noleap", "366_day", "all_leap"],
