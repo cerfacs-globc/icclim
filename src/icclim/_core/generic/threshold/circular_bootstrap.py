@@ -37,6 +37,23 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 
+def _circular_percentile_block(
+    arr: xr.DataArray,
+    window: int,
+    per: np.ndarray,
+    alpha: float,
+    beta: float,
+) -> xr.DataArray:
+    """Compute the circular percentiles of one block of replicates."""
+    from icclim._core.generic.threshold.percentile import (  # noqa: PLC0415
+        _circular_percentile_doy,
+    )
+
+    return _circular_percentile_doy(
+        arr=arr, window=window, per=per, alpha=alpha, beta=beta
+    )
+
+
 def percentile_bootstrap(func: Callable) -> Callable:
     """Apply the bootstrap step to a function computing an exceedance over a percentile.
 
@@ -68,10 +85,6 @@ def bootstrap_func(  # noqa: C901, PLR0912
     studied year, and the results are averaged. See
     ``xclim.core.bootstrapping.bootstrap_func``.
     """
-    from icclim._core.generic.threshold.percentile import (  # noqa: PLC0415
-        _circular_percentile_doy,
-    )
-
     # Identify the input and the percentile arrays from the bound arguments
     per_key, da_key = None, None
     for name, val in kwargs.items():
@@ -124,18 +137,49 @@ def bootstrap_func(  # noqa: C901, PLR0912
     bfreq = _get_bootstrap_freq(kwargs["freq"])
     overlap_years_groups = overlap_da.resample(time=bfreq).groups
     da_years_groups = da.resample(time=bfreq).groups
+    per_template = per_da.copy(deep=True)
     acc = []
     for year_key, year_slice in da_years_groups.items():
         kw = {da_key: da.isel(time=year_slice), **kwargs}
         if _get_year_label(year_key) in overlap_da.get_index("time").year:
             bda = build_bootstrap_year_da(overlap_da, overlap_years_groups, year_key)
-            # circular windows, like the nominal percentile of icclim
-            per = _circular_percentile_doy(
-                arr=bda,
-                window=window,
-                per=percentiles,
-                alpha=alpha,
-                beta=beta,
+            if BOOTSTRAP_DIM not in per_template.dims:
+                per_template = per_template.expand_dims(
+                    {BOOTSTRAP_DIM: np.arange(bda.sizes[BOOTSTRAP_DIM])}
+                )
+                if uses_dask(bda):
+                    chunks = bda.chunks
+                    if chunks is None:
+                        msg = "bda must be chunked"
+                        raise ValueError(msg)
+                    chunking = {
+                        str(d): chunks[bda.get_axis_num(d)]
+                        for d in set(bda.dims).intersection(set(per_template.dims))
+                    }
+                    # one chunk on the days of the year and on the percentiles, as
+                    # the output of one block
+                    chunking.update(
+                        {
+                            d: -1
+                            for d in ("dayofyear", "percentiles")
+                            if d in per_template.dims
+                        }
+                    )
+                    per_template = per_template.chunk(chunking)
+            # Circular windows, like the nominal percentile of icclim. The
+            # percentiles of each block are computed on numpy data, as xclim does
+            # (a graph of dask tasks built by the circular window has more than
+            # 40 times the tasks of this one).
+            per = xr.map_blocks(
+                _circular_percentile_block,
+                obj=bda,
+                kwargs={
+                    "window": window,
+                    "per": percentiles,
+                    "alpha": alpha,
+                    "beta": beta,
+                },
+                template=per_template,
             )
             if "percentiles" not in per_da.dims:
                 per = per.squeeze("percentiles")
