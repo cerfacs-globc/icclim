@@ -38,6 +38,29 @@ Unreleased
       counts of the reference path and of the compiled path differed by up to 0.56 day on
       the in-base years; now they agree to 1e-14. The counts of the compiled path do not
       change.
+   -  Measured on real data (Kraken, exclusive node, 8 threads, CNRM-CM6-1 quarter
+      grid of 8,192 grid points, ``TX90p``, base period 1961-1990, study period
+      1961-2014, window of 5 days unless stated, master at ``706a88ba`` against this
+      change):
+
+      -  compiled path: bit for bit identical on master and on this change for yearly
+         slices (windows of 5 and of 1 day) and monthly slices (0 differing values);
+      -  reference and exact paths against the compiled path, in-base years, before:
+         4,936 of 245,760 values (2.0 %) of the yearly slices differ by more than
+         5e-5 day, by 1.38 day at most; 4,950 values of the monthly slices, by 1.38 day
+         at most. After: no value differs by more than 5e-5 day (1.7e-13 day at most)
+         for the yearly slices with windows of 5 and of 1 day and for the monthly
+         slices;
+      -  the years outside of the base period are unchanged on all paths;
+      -  time and peak memory of the exact path (``ICCLIM_BOOTSTRAP_MODE=safe``),
+         master against this change: yearly, window of 5 days, 3,479 s and 2.06 GiB
+         against 3,964 s and 2.15 GiB (+14 % time); monthly, window of 5 days, 4,026 s
+         and 2.15 GiB against 4,496 s and 2.23 GiB (+12 %); yearly, window of 1 day,
+         3,093 s and 1.90 GiB against 3,422 s and 2.11 GiB (+11 %). Reference path,
+         yearly, window of 5 days: 1,001 s and 12.9 GiB against 1,168 s and 15.2 GiB
+         (+17 % time, +18 % memory). Compiled path, yearly, window of 5 days: 424 s
+         against 419 s.
+
    -  Now: the reference and the exact paths use a copy of xclim's ``percentile_bootstrap``
       and ``bootstrap_func`` in which the percentiles of the replicates are computed
       with the circular window of icclim (a copy rather than a change of xclim, which
@@ -47,7 +70,11 @@ Unreleased
       the counts of the compiled path and of the reference path agree to 1e-12
       (relative) and those of the reference path and of the exact path are identical.
       The in-base values of the reference and of the exact paths change as described
-      above. The seasonal slice modes are not changed by this entry.
+      above. The compiled kernels are not touched. The percentiles of the replicates
+      are evaluated block by block, as xclim does, so that the task graph has the size of
+      xclim's (a first version that called the circular window directly on the dask
+      arrays built a graph 17 times larger and was about 4 times slower, with far more
+      memory at scale). The seasonal slice modes are not changed by this entry.
 
 -  [perf] The compiled percentile bootstrap (``TX90p`` and the other percentile count
    indices) is 5 to 7 times faster on a full CMIP6 grid, with identical values.
