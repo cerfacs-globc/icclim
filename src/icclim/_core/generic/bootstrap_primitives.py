@@ -400,15 +400,14 @@ def build_bootstrap_temporal_indexing(
     study_time = study.indexes["time"]
     reference_time = reference_sample.indexes["time"]
     bootstrap_freq = bootstrap_resample_frequency(freq)
-    if bootstrap_freq in {"YS", "YE"}:
-        reference_year_indices = indices_by_resample_group(
-            reference_sample,
-            bootstrap_freq,
-        )
-        study_year_indices = indices_by_resample_group(study, bootstrap_freq)
-    else:
-        reference_year_indices = indices_by_year(reference_time)
-        study_year_indices = indices_by_year(study_time)
+    # The epochs are the years of the (possibly anchored) bootstrap frequency, as in
+    # xclim (``YS-DEC`` for DJF): the output groups of a season that crosses the year
+    # boundary then belong to one epoch.
+    reference_year_indices = indices_by_resample_group(
+        reference_sample,
+        bootstrap_freq,
+    )
+    study_year_indices = indices_by_resample_group(study, bootstrap_freq)
     reference_labels = list(reference_year_indices)
     study_labels = list(study_year_indices)
     grouped_output_indices = indices_by_resample_group(study, freq)

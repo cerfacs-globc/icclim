@@ -124,6 +124,14 @@ def compute_doy_percentile_bootstrap_count(
         study=reference_sample.study,
         threshold=threshold,
     )
+    # The percentile of icclim is computed from the full years. When the sample of the
+    # kernel has gaps (a season), the years outside of the base period use it.
+    nominal_rows = _has_gaps(reference_sample.reference_sample)
+    if nominal_rows:
+        flat_nominal_thresholds = _nominal_threshold_rows(
+            reference_sample.study,
+            threshold,
+        )
     result = _select_count_kernel()(
         array_inputs.flat_reference_raw,
         array_inputs.flat_reference_filtered,
@@ -150,6 +158,7 @@ def compute_doy_percentile_bootstrap_count(
             if reference_sample.threshold_floor_in_reference_units is None
             else float(reference_sample.threshold_floor_in_reference_units)
         ),
+        nominal_rows,
     )
     out = build_bootstrap_output(
         flat_result=result,
@@ -168,6 +177,30 @@ def _select_count_kernel():
     if os.environ.get("ICCLIM_BOOTSTRAP_PERCENTILE") == "reference":
         return _bootstrap_count_kernel_reference
     return _bootstrap_count_kernel
+
+
+def _has_gaps(sample: DataArray) -> bool:
+    """Return whether the daily time axis of the sample has gaps (a season...)."""
+    time_index = sample.indexes["time"]
+    if len(time_index) < 2:
+        return False
+    steps = np.diff(time_index.to_series().to_numpy())
+    return bool((steps > steps.min()).any())
+
+
+def _nominal_threshold_rows(
+    study: DataArray, threshold: PercentileThreshold
+) -> np.ndarray:
+    """Return the nominal percentile of icclim as rows of days of the year x points."""
+    threshold.ensure_ready(study)
+    nominal = threshold.value
+    if "percentiles" in nominal.dims:
+        nominal = nominal.squeeze("percentiles")
+    spatial_dims = [dim for dim in study.dims if dim != "time"]
+    nominal = nominal.transpose("dayofyear", *spatial_dims)
+    return np.asarray(nominal.data, dtype=np.float64).reshape(
+        nominal.sizes["dayofyear"], -1
+    )
 
 
 def _build_nominal_full_thresholds(
@@ -1607,6 +1640,7 @@ if njit is not None:
         op_code,
         use_order_stat_thresholds,
         min_threshold,
+        nominal_rows_for_out_of_base=False,
     ):
         """Compute yearly bootstrap counts.
 
@@ -1628,6 +1662,23 @@ if njit is not None:
             target_ref_i = year_to_ref[year_i]
             group_start = year_group_starts[year_i]
             group_stop = year_group_stops[year_i]
+            if target_ref_i < 0 and nominal_rows_for_out_of_base:
+                # nominal thresholds of icclim (computed from the full years): the
+                # sample of the kernel only holds the days of a season
+                _write_count_groups_for_cell(
+                    out,
+                    flat_study,
+                    flat_nominal_thresholds[:, cell].copy(),
+                    study_doys,
+                    study_starts,
+                    study_lengths,
+                    year_group_starts[year_i],
+                    year_group_stops[year_i],
+                    cell,
+                    year_max_doys[year_i],
+                    op_code,
+                )
+                continue
             if target_ref_i < 0:
                 if (
                     year_max_doys[year_i] == 366
@@ -1700,6 +1751,9 @@ if njit is not None:
                 min_threshold,
                 replicate_thresholds,
             )
+            gap_sources = _structural_gap_sources(sample_indices)
+            for substitute_i in range(n_ref_years):
+                _fill_structural_gaps(replicate_thresholds[substitute_i], gap_sources)
             substitute_count = 0
             for substitute_i in range(n_ref_years):
                 if substitute_i == target_ref_i:
@@ -1750,6 +1804,7 @@ if njit is not None:
         op_code,
         use_order_stat_thresholds,
         min_threshold,
+        nominal_rows_for_out_of_base=False,
     ):
         """Reference kernel: one full quantile selection per replicate and day.
 
@@ -1769,6 +1824,23 @@ if njit is not None:
             target_ref_i = year_to_ref[year_i]
             group_start = year_group_starts[year_i]
             group_stop = year_group_stops[year_i]
+            if target_ref_i < 0 and nominal_rows_for_out_of_base:
+                # nominal thresholds of icclim (computed from the full years): the
+                # sample of the kernel only holds the days of a season
+                _write_count_groups_for_cell(
+                    out,
+                    flat_study,
+                    flat_nominal_thresholds[:, cell].copy(),
+                    study_doys,
+                    study_starts,
+                    study_lengths,
+                    year_group_starts[year_i],
+                    year_group_stops[year_i],
+                    cell,
+                    year_max_doys[year_i],
+                    op_code,
+                )
+                continue
             if target_ref_i < 0:
                 if (
                     year_max_doys[year_i] == 366
@@ -1823,6 +1895,7 @@ if njit is not None:
             for group_i in range(group_start, group_stop):
                 out[group_i, cell] = 0.0
             substitute_count = 0
+            gap_sources = _structural_gap_sources(sample_indices)
             for substitute_i in range(n_ref_years):
                 if substitute_i == target_ref_i:
                     continue
@@ -1842,6 +1915,7 @@ if njit is not None:
                     use_order_stat_thresholds,
                     min_threshold,
                 )
+                _fill_structural_gaps(thresholds, gap_sources)
                 _accumulate_count_groups_for_cell(
                     out,
                     flat_study,
@@ -3542,6 +3616,47 @@ if njit is not None:
             else:
                 converted[day_i] = np.float32(thresholds[day_i])
         return converted
+
+    @njit(cache=True)
+    def _structural_gap_sources(sample_indices):
+        """Return, for each day of the year, the day whose threshold it takes.
+
+        A day of the year without any sample (the days outside of a season) takes the
+        threshold of the nearest day that has samples, the later one when they are at
+        the same distance: this is how the percentiles of the reference path are given
+        the days of the calendar (``reindex(method="nearest")``). A day with samples
+        takes its own (``-1`` when no day has samples).
+        """
+        n_days = sample_indices.shape[0]
+        sources = np.empty(n_days, dtype=np.int64)
+        for day_i in range(n_days):
+            if sample_indices[day_i, 0] >= 0:
+                sources[day_i] = day_i
+                continue
+            previous = -1
+            for candidate in range(day_i - 1, -1, -1):
+                if sample_indices[candidate, 0] >= 0:
+                    previous = candidate
+                    break
+            following = -1
+            for candidate in range(day_i + 1, n_days):
+                if sample_indices[candidate, 0] >= 0:
+                    following = candidate
+                    break
+            if previous < 0:
+                sources[day_i] = following
+            elif following < 0 or day_i - previous < following - day_i:
+                sources[day_i] = previous
+            else:
+                sources[day_i] = following
+        return sources
+
+    @njit(cache=True)
+    def _fill_structural_gaps(thresholds, sources):
+        for day_i in range(len(sources)):
+            source = sources[day_i]
+            if source != day_i:
+                thresholds[day_i] = thresholds[source] if source >= 0 else np.nan
 
     @njit(cache=True)
     def _count_less_equal(sorted_values, n, x):

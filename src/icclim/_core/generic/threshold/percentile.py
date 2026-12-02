@@ -688,7 +688,10 @@ def _circular_percentile_doy(
     """Compute calendar-day percentiles with a window wrapping year boundaries."""
     import numpy as np  # noqa: PLC0415
     import pandas as pd  # noqa: PLC0415
-    from xclim.core.calendar import build_climatology_bounds  # noqa: PLC0415
+    from xclim.core.calendar import (  # noqa: PLC0415
+        build_climatology_bounds,
+        get_calendar,
+    )
     from xclim.core.formatting import update_history  # noqa: PLC0415
     from xclim.core.utils import calc_perc  # noqa: PLC0415
 
@@ -734,10 +737,19 @@ def _circular_percentile_doy(
         output_dtypes=[stacked.dtype],
         dask_gufunc_kwargs={"output_sizes": {"percentiles": len(per)}},
     ).assign_coords(percentiles=xr.DataArray(per, dims=("percentiles",)))
-    if result.dayofyear.max() == MAX_LEAP_YEAR_DAYS:
-        result = _adjust_doy_calendar_exact(
-            result.sel(dayofyear=(result.dayofyear < MAX_LEAP_YEAR_DAYS)), arr
+    has_leap_day = result.dayofyear.max() == MAX_LEAP_YEAR_DAYS
+    if has_leap_day:
+        result = result.sel(dayofyear=(result.dayofyear < MAX_LEAP_YEAR_DAYS))
+    calendar_days = 360 if get_calendar(arr) == "360_day" else 365
+    if result.sizes["dayofyear"] != calendar_days:
+        # The data of a season only has the days of the year of this season: give the
+        # percentiles the days of the whole calendar, by label (the days that are not in
+        # the data take the value of the nearest day and are not used).
+        result = result.reindex(
+            dayofyear=np.arange(1, calendar_days + 1), method="nearest"
         )
+    if has_leap_day:
+        result = _adjust_doy_calendar_exact(result, arr)
     result.attrs.update(arr.attrs.copy())
     result.attrs["climatology_bounds"] = build_climatology_bounds(arr)
     result.attrs["window"] = window
@@ -765,11 +777,14 @@ def _adjust_doy_calendar_exact(source: DataArray, target: DataArray) -> DataArra
     import numpy as np  # noqa: PLC0415
     from xclim.core.calendar import get_calendar, max_doy  # noqa: PLC0415
 
-    max_target_doy = int(target.time.dt.dayofyear.max())
-    min_target_doy = int(target.time.dt.dayofyear.min())
-    if source.dayofyear.max() == max_doy[get_calendar(target)]:
-        return source
-    if max_target_doy == min_target_doy:
+    # The target days are those of the calendar of its years, not the first and last
+    # days of year found in the data: the data of a season (or of a part of a year) has
+    # fewer days, and the thresholds of the days of the year must not be compressed
+    # onto them.
+    calendar = get_calendar(target)
+    max_target_doy = int(target.time.dt.days_in_year.max())
+    min_target_doy = 1
+    if source.dayofyear.max() == max_doy[calendar]:
         return source
     da = source.chunk({"dayofyear": -1}) if source.chunks is not None else source
     filled = da.interpolate_na(dim="dayofyear")
