@@ -765,11 +765,14 @@ def _adjust_doy_calendar_exact(source: DataArray, target: DataArray) -> DataArra
     import numpy as np  # noqa: PLC0415
     from xclim.core.calendar import get_calendar, max_doy  # noqa: PLC0415
 
-    max_target_doy = int(target.time.dt.dayofyear.max())
-    min_target_doy = int(target.time.dt.dayofyear.min())
-    if source.dayofyear.max() == max_doy[get_calendar(target)]:
-        return source
-    if max_target_doy == min_target_doy:
+    # The target days are those of the calendar of its years, not the first and last
+    # days of year found in the data: the data of a season (or of a part of a year) has
+    # fewer days, and the thresholds of the days of the year must not be compressed
+    # onto them.
+    calendar = get_calendar(target)
+    max_target_doy = int(target.time.dt.days_in_year.max())
+    min_target_doy = 1
+    if source.dayofyear.max() == max_doy[calendar]:
         return source
     da = source.chunk({"dayofyear": -1}) if source.chunks is not None else source
     filled = da.interpolate_na(dim="dayofyear")
