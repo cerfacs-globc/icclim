@@ -6,6 +6,49 @@
 Unreleased
 **********
 
+-  [Behaviour change] The percentile bootstrap with ``only_leap_years=True`` gives
+   different counts for the years of the base period (they were wrong, and zero for some
+   of them), and the compiled path handles it (issue #755). This also fixes the counts of
+   the issue: the years of the base period that are not leap years were counted as 0.
+   The counts of the years of the base period change a lot (see below); the years
+   outside of the base period are unchanged.
+
+   -  Before: the bounds of the base period of a percentile threshold were built from
+      the leap years only, so with ``base_period_time_range=("1990-01-01",
+      "1999-12-31")`` they were 1992-01-01 to 1996-12-31. Every path (compiled,
+      reference and exact) then used all the years inside these bounds as the sample
+      of the replicates, including the years that are not leap years, whereas the
+      percentiles were computed from the leap years. The years of the base period
+      after the last leap year were not bootstrapped, and the others were replaced by
+      replicates of years that are not in the sample of the percentile. The compiled
+      path was switched off for ``only_leap_years`` (it ran the exact path).
+   -  Measured on synthetic data (one value per year, 100 degC except 1992=10, 1996=20,
+      2000=30, 2004=40 and 2008=50, ``> 90 doy_per`` and a window of 1 day, study
+      period and base period 1990-1999, yearly count): 365, 365, 0, 0, 0, 0, 0, 365, 365,
+      365 before, 365, 365, 0, 365, 365, 365, 366, 365, 365, 365 now (the expected
+      values of an independent calculation: each leap year replaced by the other leap
+      years, the other years using the nominal thresholds). On random daily data (seasonal
+      cycle, float32, window of 5 days, 2 years before the base period and 3 after,
+      yearly count, 90th percentile), the counts of the years of the base period change
+      for all the leap years (by up to 13.2 days for a base of 1990-1999 with 2 leap
+      years, 5.3 days with 5 leap years, 6.1 days with 8 leap years) and for 38 %, 80 %
+      and 88 % of the other years of the base period (by up to 8.5, 4.6 and 7.6 days);
+      the years outside of the base period are identical. The counts of the years of
+      the base period that were wrong or zero before are therefore expected to change
+      by several days, not by rounding.
+   -  Now: the bounds of the base period are not narrowed to the leap years, and the
+      sample of the percentiles and of the replicates is the set of the leap years of
+      the base period (``PercentileThreshold.bootstrap_sample_years``). Each leap year
+      of the base period is replaced by each of the other leap years. The years of the
+      base period that are not in the sample are handled like the years outside of the
+      base period: nominal thresholds and no replicate. With a single leap year in the
+      base period there is no replicate and the counts use the nominal thresholds. A
+      base period without any leap year is an error ("No leap year in current dataset")
+      on all the paths, as before. The compiled path handles ``only_leap_years``: it
+      builds its sample from the leap years, and the compiled, reference and exact paths
+      agree (relative difference below 1e-12 on the averages, which are summed in
+      another order; the reference and exact paths are identical).
+
 -  [Behaviour change] The reference and the exact percentile bootstrap paths compute the
    percentiles of the replicates with the circular window of icclim, as the compiled
    path does (issue #756, first part). The compiled path is unchanged.

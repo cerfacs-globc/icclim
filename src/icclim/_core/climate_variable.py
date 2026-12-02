@@ -420,6 +420,11 @@ def must_run_bootstrap(
     if ref_idx is None:
         return False
     overlapping_years = np.unique(ref_idx.year)
+    sample_years = threshold.bootstrap_sample_years(da)
+    if sample_years is not None:
+        # only the years of the sample are replaced by the bootstrap (the other
+        # years of the base period are treated like the years outside of it)
+        overlapping_years = np.intersect1d(overlapping_years, sample_years)
     return 1 < len(overlapping_years) < len(study_years)
 
 
