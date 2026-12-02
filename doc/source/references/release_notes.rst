@@ -6,8 +6,12 @@
 Unreleased
 **********
 
--  [Fix] The percentile bootstrap with ``only_leap_years=True`` gives the expected counts
-   for the in-base years, and the compiled path handles it (issue #755).
+-  [Behaviour change] The percentile bootstrap with ``only_leap_years=True`` gives
+   different counts for the years of the base period (they were wrong, and zero for some
+   of them), and the compiled path handles it (issue #755). This also fixes the counts of
+   the issue: the years of the base period that are not leap years were counted as 0.
+   The counts of the years of the base period change a lot (see below); the years
+   outside of the base period are unchanged.
 
    -  Before: the bounds of the base period of a percentile threshold were built from
       the leap years only, so with ``base_period_time_range=("1990-01-01",
@@ -29,7 +33,9 @@ Unreleased
       for all the leap years (by up to 13.2 days for a base of 1990-1999 with 2 leap
       years, 5.3 days with 5 leap years, 6.1 days with 8 leap years) and for 38 %, 80 %
       and 88 % of the other years of the base period (by up to 8.5, 4.6 and 7.6 days);
-      the years outside of the base period are identical.
+      the years outside of the base period are identical. The counts of the years of
+      the base period that were wrong or zero before are therefore expected to change
+      by several days, not by rounding.
    -  Now: the bounds of the base period are not narrowed to the leap years, and the
       sample of the percentiles and of the replicates is the set of the leap years of
       the base period (``PercentileThreshold.bootstrap_sample_years``). Each leap year
