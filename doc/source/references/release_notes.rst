@@ -6,6 +6,46 @@
 Unreleased
 **********
 
+-  [Fix] The thresholds of a percentile of the days of the year are given to the days of a
+   season by their day of the year (found with issue #756).
+
+   -  Before: the thresholds of the 365 days of the year were stretched onto the first and
+      the last days of year found in the data. For ``JJA`` (days 152 to 243) the first day
+      got the threshold of day 1 and the last day the one of day 365. This happens
+      when both conditions are met:
+
+      -  the percentile has 365 days of the year, that is, it was computed from a base
+         period without any 29 February, on a standard (gregorian) calendar. A percentile
+         of 366 days (a base period with a leap day) is used as it is, and so is that of a
+         ``noleap`` or a ``360_day`` calendar (checked);
+      -  the data of the index only has some of the days of the year: the seasonal slice
+         modes that drop days (``MAM``, ``JJA``, ``SON``, and the custom seasons given with
+         ``["season", ...]`` or ``["month", ...]``) or a ``time_range`` of less than a year.
+         The slice modes ``year`` and ``month``, ``DJF`` and the seasons that cross the
+         new year (they have days 1 and 365) are not affected.
+
+      xclim has the same behaviour: ``xclim.core.calendar.resample_doy`` and
+      ``adjust_doy_calendar`` stretch the thresholds onto the days of the data. It was
+      found by reading the code of icclim back to 6.0.0, which drops the days of a season
+      (``select_time(..., drop=True)``) and uses ``resample_doy``; it was not run on the
+      versions before 7.5.1.
+   -  Measured on 7.5.1, on synthetic data (random daily series, base period 1990-1991
+      without a leap day, study period 1997-2009, ``count_occurrences`` of
+      ``> 90 doy_per``, window of 5 days, no bootstrap, two points): the counts change for
+      77 % of the values for ``MAM`` (by up to 9 days), 92 % for ``JJA`` (up to 6 days),
+      85 % for ``SON`` (up to 9 days), and 0 % for ``DJF`` and ``year``; with a base period
+      of 1992-1995 (which has a leap day) nothing changes. With thresholds equal to their
+      day of the year (a base period of 1993-1995, study period of 1997-2007), the day of
+      the year of the threshold used differs from the day of the year of the data by up
+      to 303 days for ``MAM``, 211 days for ``JJA``, 240 days for ``SON``, 211 days for
+      ``["month", [6, 7, 8]]`` and 197 days for ``["season", ["15 June", "15 August"]]``
+      (up to 2 days for the stretch to 366 days of the years with a leap day, which is
+      kept). Real-data numbers will follow.
+   -  Now: the days of the year of the target are those of the calendar of its years (1 to
+      365, or 1 to 366 when a leap year is in the data), whatever the days found in the
+      data, so that the threshold of a day is the one of its day of the year (stretched to
+      366 days only when a leap year is in the data, as before).
+
 -  [Behaviour change] The reference and the exact percentile bootstrap paths compute the
    percentiles of the replicates with the circular window of icclim, as the compiled
    path does (issue #756, first part). The compiled path is unchanged.
