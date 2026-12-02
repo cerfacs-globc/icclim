@@ -6,6 +6,37 @@
 Unreleased
 **********
 
+-  [Behaviour change] The thresholds of a percentile of the days of the year are given to
+   the days of a season by their day of the year (found with issue #756).
+
+   -  Before: when the percentile of the days of the year is computed from a base period
+      without any 29 February (365 days of the year, for example a base period of one or
+      two years that are not leap years) and the data of the index only has some of the
+      days of the year (the seasonal slice modes ``MAM``, ``JJA`` and ``SON``, a list of
+      months, a custom season, or a ``time_range`` of less than a year), the thresholds
+      of the 365 days were stretched onto the first and the last days of year found in
+      the data. For ``JJA`` (days 152 to 243) the threshold of June 1st was the one of
+      day 1 and the one of August 31st the one of day 365. ``DJF`` and the seasons that
+      cross the new year (they have the days 1 and 365), the slice modes ``year`` and
+      ``month``, and the percentiles computed from a base period with a leap day (366
+      days of the year, which are not adjusted) were not affected. xclim has the same
+      behaviour: ``xclim.core.calendar.resample_doy`` and ``adjust_doy_calendar`` stretch
+      the thresholds onto the days of the data. icclim has cut the data to the season,
+      and used ``resample_doy``, since 6.0.0 (not run on the old versions: read in the
+      code).
+   -  Measured on synthetic data (random daily series, base period 1990-1991, study
+      period 1997-2009, ``count_occurrences`` of ``> 90 doy_per``, window of 5 days, no
+      bootstrap, two points): the counts change for 77 % of the values for ``MAM`` (by up
+      to 9 days), 92 % for ``JJA`` (up to 6 days), 85 % for ``SON`` (up to 9 days), and 0 %
+      for ``DJF`` and ``year``; with a base period of 1992-1995 (which has a leap day)
+      nothing changes. Thresholds that are equal to their day of the year: before, the
+      first day of ``MAM`` (day 60) got the threshold of day 1 and the last (day 151)
+      the one of day 365; now they get days 60 and 151.
+   -  Now: the days of the year of the target are those of the calendar of its years
+      (1 to 365, or 1 to 366 when a leap year is in the data), whatever the days found
+      in the data, so that the threshold of a day is the one of its day of the year
+      (stretched to 366 days only when a leap year is in the data, as before).
+
 -  [Behaviour change] The reference and the exact percentile bootstrap paths compute the
    percentiles of the replicates with the circular window of icclim, as the compiled
    path does (issue #756, first part). The compiled path is unchanged.
