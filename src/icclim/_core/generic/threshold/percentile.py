@@ -301,6 +301,7 @@ class PercentileThreshold(Threshold):
         self.prepare(source)
 
     def climatology_bounds(self, comparison_data: DataArray | None = None) -> list[str]:
+        """Return the bounds of the base period (not narrowed by ``only_leap_years``)."""
         if self.is_ready:
             return self.value.attrs["climatology_bounds"]
         source = (
@@ -311,15 +312,37 @@ class PercentileThreshold(Threshold):
         if source is None:
             msg = "PercentileThreshold cannot infer climatology bounds without source data."
             raise RuntimeError(msg)
-        reference = build_reference_da(
-            source,
-            cast("Sequence[str]", self.reference_period),
-            self.only_leap_years,
-            self.threshold_min_value,
-        )
-        from xclim.core.calendar import build_climatology_bounds  # noqa: PLC0415
+        return _base_period_bounds(source, self.reference_period)
 
-        return build_climatology_bounds(reference)
+    def bootstrap_sample_years(
+        self, comparison_data: DataArray | None = None
+    ) -> list[int] | None:
+        """Return the years that form the sample of the bootstrap, if it is restricted.
+
+        With ``only_leap_years`` the percentiles, and so the replicates of the
+        bootstrap, are computed from the leap years of the base period only. The years
+        of the base period that are not in this sample (the other years) are
+        treated like the years outside of the base period: nominal thresholds and
+        no replicate. ``None`` means that every year of the base period is in the
+        sample.
+        """
+        if not self.only_leap_years:
+            return None
+        if self.is_ready:
+            years = self.value.attrs.get("bootstrap_sample_years")
+            if years is not None:
+                return [int(year) for year in years]
+        source = (
+            self._prepare_source_data
+            if self._prepare_source_data is not None
+            else comparison_data
+        )
+        if source is None:
+            msg = (
+                "PercentileThreshold cannot infer the sample years without source data."
+            )
+            raise RuntimeError(msg)
+        return _leap_sample_years(source, self.reference_period)
 
     def percentile_coord(self) -> DataArray:
         if self.is_ready:
@@ -599,8 +622,31 @@ class PercentileThreshold(Threshold):
         )
 
 
+def _base_period_bounds(
+    studied_data: DataArray, reference_period: Sequence[str] | None
+) -> list[str]:
+    """Return the bounds of the base period, whatever ``only_leap_years``."""
+    from xclim.core.calendar import build_climatology_bounds  # noqa: PLC0415
+
+    return build_climatology_bounds(
+        build_reference_da(studied_data, reference_period, False, None)
+    )
+
+
+def _leap_sample_years(
+    studied_data: DataArray, reference_period: Sequence[str] | None
+) -> list[int]:
+    """Return the leap years of the base period."""
+    reference = build_reference_da(studied_data, reference_period, True, None)
+    return [int(year) for year in np.unique(reference.time.dt.year)]
+
+
 def _compute_per(
-    per_val: float | Sequence[float], alpha: float, beta: float, study: DataArray
+    per_val: float | Sequence[float],
+    alpha: float,
+    beta: float,
+    study: DataArray,
+    climatology_bounds: Sequence[str] | None = None,
 ) -> PercentileDataArray:
     from collections.abc import Sequence  # noqa: PLC0415
 
@@ -633,7 +679,11 @@ def _compute_per(
     )
     return PercentileDataArray.from_da(
         source=computed_per,
-        climatology_bounds=build_climatology_bounds(study),
+        climatology_bounds=(
+            list(climatology_bounds)
+            if climatology_bounds is not None
+            else build_climatology_bounds(study)
+        ),
     )
 
 
@@ -651,7 +701,13 @@ def _build_period_per(
         only_leap_years,
         percentile_min_value=percentile_min_value,
     )
-    return _compute_per(per_val, interpolation.alpha, interpolation.beta, reference)
+    return _compute_per(
+        per_val,
+        interpolation.alpha,
+        interpolation.beta,
+        reference,
+        _base_period_bounds(studied_data, reference_period),
+    )
 
 
 def _build_doy_per(
@@ -675,6 +731,12 @@ def _build_doy_per(
         per=per_val,
         alpha=interpolation.alpha,
         beta=interpolation.beta,
+        climatology_bounds=_base_period_bounds(studied_data, reference_period),
+        sample_years=(
+            [int(year) for year in np.unique(reference.time.dt.year)]
+            if only_leap_years
+            else None
+        ),
     )
 
 
@@ -684,8 +746,15 @@ def _circular_percentile_doy(
     per: Sequence[float],
     alpha: float,
     beta: float,
+    climatology_bounds: Sequence[str] | None = None,
+    sample_years: Sequence[int] | None = None,
 ) -> DataArray:
-    """Compute calendar-day percentiles with a window wrapping year boundaries."""
+    """Compute calendar-day percentiles with a window wrapping year boundaries.
+
+    ``climatology_bounds`` are the bounds of the base period (by default those of
+    ``arr``) and ``sample_years`` the years that form the sample of the bootstrap when
+    it is restricted (see ``PercentileThreshold.bootstrap_sample_years``).
+    """
     import numpy as np  # noqa: PLC0415
     import pandas as pd  # noqa: PLC0415
     from xclim.core.calendar import build_climatology_bounds  # noqa: PLC0415
@@ -739,7 +808,13 @@ def _circular_percentile_doy(
             result.sel(dayofyear=(result.dayofyear < MAX_LEAP_YEAR_DAYS)), arr
         )
     result.attrs.update(arr.attrs.copy())
-    result.attrs["climatology_bounds"] = build_climatology_bounds(arr)
+    result.attrs["climatology_bounds"] = (
+        list(climatology_bounds)
+        if climatology_bounds is not None
+        else build_climatology_bounds(arr)
+    )
+    if sample_years is not None:
+        result.attrs["bootstrap_sample_years"] = [int(year) for year in sample_years]
     result.attrs["window"] = window
     result.attrs["alpha"] = alpha
     result.attrs["beta"] = beta
