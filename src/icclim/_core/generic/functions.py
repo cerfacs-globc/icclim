@@ -2281,7 +2281,6 @@ def _compute_fast_tiled_count_occurrences(
 ) -> DataArray | None:
     from icclim._core.generic.bootstrap import (  # noqa: PLC0415
         compute_doy_percentile_bootstrap_count,
-        compute_doy_percentile_bootstrap_union_exceedance_count,
     )
 
     fast_start = perf_counter()
@@ -2289,14 +2288,7 @@ def _compute_fast_tiled_count_occurrences(
     for tile_indexers in _iter_spatial_tiles(climate_var.studied_data, max_cells):
         tile_study = climate_var.studied_data.isel(tile_indexers)
         tile_threshold = _slice_threshold_for_tile(threshold, tile_indexers)
-        # The seasonal slice modes are not supported by the averaged count (the
-        # exact path does not support them either): they keep the union.
-        reducer = (
-            compute_doy_percentile_bootstrap_count
-            if resample_freq in (FrequencyRegistry.YEAR, FrequencyRegistry.MONTH)
-            else compute_doy_percentile_bootstrap_union_exceedance_count
-        )
-        tile_result = reducer(
+        tile_result = compute_doy_percentile_bootstrap_count(
             tile_study,
             tile_threshold,
             resample_freq.pandas_freq,
