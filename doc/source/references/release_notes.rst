@@ -6,6 +6,67 @@
 Unreleased
 **********
 
+-  [Fix] The percentile bootstrap with the seasonal slice modes (``DJF``, ``MAM``,
+   ``JJA``, ``SON``, ``ONDJFM`` and the custom seasons) gives the average over the
+   replicates for the in-base years on all the paths (issue #756).
+
+   -  Before: with a seasonal ``slice_mode`` and a base period that partially overlaps
+      the study period, the compiled path (the default) counted the union of the
+      replicates for the in-base years (in integers, as before #753 for the years and
+      the months), and the reference path (``ICCLIM_BOOTSTRAP_MODE=default``) and the
+      exact path (``safe``) stopped with a ``ValueError`` ("Expected index 'dayofyear'
+      to be ..."). The averaged compiled kernel could not be used for the seasons that
+      cross the year boundary (``DJF``, ``ONDJFM``, the custom seasons across the new
+      year), because its bootstrap years were calendar years instead of the years
+      anchored on the season, as in xclim.
+   -  Measured on synthetic data (random daily series, 20 years, base period 1993-1995,
+      window of 5 days, ``count_occurrences`` of ``> 90 doy_per``, one point; counts of
+      1993 / 1994 / 1995, compiled path before and now, the reference and exact paths
+      did not run before): ``DJF`` 14 / 17 / 10 and 10 / 10 / 3.33; ``MAM`` 14 / 12 / 27
+      and 10 / 8 / 22; ``JJA`` 18 / 15 / 10 and 14.5 / 11 / 7; ``ONDJFM`` 25 / 29 / 27
+      and 13.67 / 16 / 22.67; the custom season of November to March 23 / 21 / 25 and
+      15 / 12 / 13.33. The counts of the years outside of the base period are the same
+      on the three paths (they differed on the days at the ends of a season for the
+      compiled path, which now uses the thresholds of icclim).
+   -  Now: the bootstrap years of an anchored frequency are the anchored years (as in
+      xclim), the compiled averaged kernel is used for every slice mode, the template
+      of the bootstrap of the reference and exact paths has the days of the calendar
+      (the percentiles of the replicates of a season are given the days of the calendar
+      by their day of the year, the days outside of the season being unused), and the
+      compiled kernel uses the thresholds of icclim, computed from the full years, for
+      the years outside of the base period when its sample is made of seasons. The
+      compiled, reference and exact paths agree (relative difference below 1e-12 on the
+      averages, which are summed in another order; the reference and exact paths are
+      identical).
+   -  Known behaviour, unchanged: xclim's bootstrap builds the replicates from the
+      anchored years of the base period, including the partial years at its ends. A
+      season cut by the first or by the last day of the base period (for ``DJF`` with a
+      base period of 1993-01-01 to 1995-12-31: January and February of 1993 and
+      December of 1995) is a short group, and a replicate made of a short group leaves
+      the year unchanged. For the winter of 1993-12 to 1994-02, two of the three
+      replicates are therefore the year itself and only one replaces it by another
+      winter. This is the behaviour of xclim, kept on all the paths.
+
+-  [Behaviour change] The thresholds of the percentiles of the days of the year are no
+   longer compressed onto the days of a season (found with issue #756).
+
+   -  Before: when the data of an index only has some of the days of the year (the
+      seasonal slice modes, or a ``time_range`` of less than a year), the thresholds of the 365 days of the year were stretched
+      onto the first and last days of year found in the data. For ``JJA``
+      (days 152 to 243) the threshold of June 1st was the one of day 228, and so on. The
+      counts of the indices with a percentile of the days of the year were wrong for
+      ``MAM``, ``JJA`` and ``SON``; ``DJF`` and the seasons that cross the new year,
+      which have days 1 and 365, were not affected.
+   -  Measured on synthetic data (random daily series, base period 1988-1990, study
+      period 1994-2007, ``count_occurrences`` of ``> 90 doy_per``, window of 5 days, no
+      bootstrap): the counts change for 96 % of the years and points for ``MAM`` (by up
+      to 12 days), 82 % for ``JJA`` (up to 6 days), 100 % for ``SON`` (up to 9 days) and
+      0 % for ``DJF``. The thresholds of ``JJA`` changed by up to 6.5 degC.
+   -  Now: the thresholds of the days of the year are given to the days of the data by
+      their day of the year, stretched to 366 days only when a leap year is in the
+      data, whether the data has the whole year or a part of it. Indices computed on
+      whole years are not changed.
+
 -  [Behaviour change] The reference and the exact percentile bootstrap paths compute the
    percentiles of the replicates with the circular window of icclim, as the compiled
    path does (issue #756, first part). The compiled path is unchanged.
