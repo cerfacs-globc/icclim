@@ -6,6 +6,18 @@
 Unreleased
 **********
 
+-  [Fix] Compiled bootstrap ``deficit`` and ``excess`` apply ``threshold_min_value``
+   to mask days below the floor (PR #764).
+
+   -  Before: on the compiled bootstrap path, days below ``threshold_min_value``
+      stayed in ``mean_threshold - study``, so ``deficit`` with a floor was too large
+      (the reference and exact paths masked them).
+   -  Measured: on the regression test case (183 wet days at 5 mm/day, 182 dry days,
+      threshold 10 mm/day, ``threshold_min_value="1 mm/day"``), the compiled path
+      gave 2735 against 915 on the reference path.
+   -  Now: the floor is applied on the compiled path as on the other paths; years and
+      values without a floor are unchanged.
+
 -  [Behaviour change] The reference and the exact percentile bootstrap paths compute the
    percentiles of the replicates with the circular window of icclim, as the compiled
    path does (issue #756, first part). The compiled path is unchanged.
