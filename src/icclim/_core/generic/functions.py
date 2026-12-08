@@ -644,10 +644,14 @@ def excess(
             resample_freq,
             _get_fast_bootstrap_max_cells(study),
         )
-    excesses = (
-        study - mean_threshold
-        if mean_threshold is not None
-        else threshold.compute(
+    if mean_threshold is not None:
+        excesses = _mask_below_threshold_floor(
+            study - mean_threshold,
+            study,
+            threshold,
+        )
+    else:
+        excesses = threshold.compute(
             study,
             override_op=operator.sub,
             freq=resample_freq.pandas_freq,
@@ -657,7 +661,6 @@ def excess(
                 climate_vars[0].bootstrap,
             ),
         )
-    )
     res = (
         (excesses).clip(min=0).resample(time=resample_freq.pandas_freq).sum(dim="time")
     )
@@ -721,7 +724,11 @@ def deficit(
             _get_fast_bootstrap_max_cells(study),
         )
     if mean_threshold is not None:
-        deficit = (mean_threshold - study).transpose(
+        deficit = _mask_below_threshold_floor(
+            mean_threshold - study,
+            study,
+            threshold,
+        ).transpose(
             *(dim for dim in study.dims if dim != "time"),
             "time",
             "percentiles",
@@ -1267,6 +1274,23 @@ def _compute_optimized_fraction_of_total(
         resample_freq,
         _get_fast_bootstrap_max_cells(study),
     )
+
+
+def _mask_below_threshold_floor(
+    values: DataArray,
+    study: DataArray,
+    threshold: Threshold,
+) -> DataArray:
+    if threshold.threshold_min_value is None:
+        return values
+    from xclim.core.units import convert_units_to  # noqa: PLC0415
+
+    comparison_floor = convert_units_to(
+        threshold.threshold_min_value,
+        study,
+        context="hydro",
+    )
+    return values.where(study >= comparison_floor, 0)
 
 
 def _sum_values_at_or_above_threshold_floor(

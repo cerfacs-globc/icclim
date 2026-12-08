@@ -1031,6 +1031,175 @@ def test_cftime_numeric_threshold_aggregate_matches_reference(
     )
 
 
+@pytest.mark.parametrize("slice_mode", ["year", "month"])
+@pytest.mark.parametrize("chunked", [False, True])
+def test_deficit_compiled_bootstrap_applies_threshold_min_value(
+    monkeypatch: pytest.MonkeyPatch,
+    slice_mode: str,
+    chunked: bool,
+) -> None:
+    time = xr.date_range("1990-01-01", "1996-12-31", freq="D")
+    values = np.zeros(len(time), dtype=np.float64)
+    in_base = (time.year >= 1993) & (time.year <= 1995)
+    # In-base years alternate 10 mm/day (wet) and 0 mm/day (dry); with a 3-day
+    # window every day has at least one wet day per year, so the wet-day 90th
+    # percentile is 10 mm/day everywhere. Out-of-base years alternate 5 mm/day
+    # and 0 mm/day, so only wet days (>= 1 mm/day) contribute a 5 mm/day deficit.
+    values[in_base] = np.where(np.arange(in_base.sum()) % 2 == 0, 10.0, 0.0)
+    values[~in_base] = np.where(np.arange((~in_base).sum()) % 2 == 0, 5.0, 0.0)
+    pr = xr.DataArray(
+        values,
+        dims="time",
+        coords={"time": time},
+        name="pr",
+        attrs={"units": "mm/day"},
+    )
+    in_files = pr.chunk({"time": 365}).to_dataset() if chunked else pr.to_dataset()
+    threshold = build_threshold(
+        "90 doy_per",
+        reference_period=("1993-01-01", "1995-12-31"),
+        doy_window_width=3,
+        threshold_min_value="1 mm/day",
+    )
+    common_kwargs = {
+        "in_files": in_files,
+        "var_name": "pr",
+        "threshold": threshold,
+        "slice_mode": slice_mode,
+    }
+
+    monkeypatch.setenv("ICCLIM_BOOTSTRAP_MODE", "default")
+    reference = icclim.deficit(**common_kwargs).compute()
+    monkeypatch.setenv("ICCLIM_BOOTSTRAP_MODE", "safe")
+    exact = icclim.deficit(**common_kwargs).compute()
+    monkeypatch.delenv("ICCLIM_BOOTSTRAP_MODE")
+    optimized = icclim.deficit(**common_kwargs).compute()
+
+    daily_expected = xr.DataArray(
+        np.where(values >= 1.0, np.maximum(10.0 - values, 0.0), 0.0),
+        dims="time",
+        coords={"time": time},
+    )
+    freq = "YS" if slice_mode == "year" else "MS"
+    expected = daily_expected.resample(time=freq).sum(dim="time").values
+    np.testing.assert_allclose(optimized["deficit"].squeeze().values, expected)
+    xr.testing.assert_allclose(optimized["deficit"], reference["deficit"])
+    xr.testing.assert_allclose(optimized["deficit"], exact["deficit"])
+
+
+@pytest.mark.parametrize("slice_mode", ["year", "month"])
+@pytest.mark.parametrize("chunked", [False, True])
+def test_excess_compiled_bootstrap_applies_threshold_min_value(
+    monkeypatch: pytest.MonkeyPatch,
+    slice_mode: str,
+    chunked: bool,
+) -> None:
+    time = xr.date_range("1990-01-01", "1996-12-31", freq="D")
+    values = np.zeros(len(time), dtype=np.float64)
+    in_base = (time.year >= 1993) & (time.year <= 1995)
+    # In-base years alternate 10 mm/day (wet) and 0 mm/day (dry), so the wet-day
+    # 90th percentile is 10 mm/day everywhere. Out-of-base years cycle wet days
+    # above and below 10 mm/day together with trace (0.5 mm/day) and dry days.
+    values[in_base] = np.where(np.arange(in_base.sum()) % 2 == 0, 10.0, 0.0)
+    out_pattern = np.array([15.0, 5.0, 0.5, 0.0], dtype=np.float64)
+    values[~in_base] = out_pattern[np.arange((~in_base).sum()) % len(out_pattern)]
+    pr = xr.DataArray(
+        values,
+        dims="time",
+        coords={"time": time},
+        name="pr",
+        attrs={"units": "mm/day"},
+    )
+    in_files = pr.chunk({"time": 365}).to_dataset() if chunked else pr.to_dataset()
+    threshold = build_threshold(
+        "90 doy_per",
+        reference_period=("1993-01-01", "1995-12-31"),
+        doy_window_width=3,
+        threshold_min_value="1 mm/day",
+    )
+    common_kwargs = {
+        "in_files": in_files,
+        "var_name": "pr",
+        "threshold": threshold,
+        "slice_mode": slice_mode,
+    }
+
+    monkeypatch.setenv("ICCLIM_BOOTSTRAP_MODE", "default")
+    reference = icclim.excess(**common_kwargs).compute()
+    monkeypatch.setenv("ICCLIM_BOOTSTRAP_MODE", "safe")
+    exact = icclim.excess(**common_kwargs).compute()
+    monkeypatch.delenv("ICCLIM_BOOTSTRAP_MODE")
+    optimized = icclim.excess(**common_kwargs).compute()
+
+    daily_expected = xr.DataArray(
+        np.where(values >= 1.0, np.maximum(values - 10.0, 0.0), 0.0),
+        dims="time",
+        coords={"time": time},
+    )
+    freq = "YS" if slice_mode == "year" else "MS"
+    expected = daily_expected.resample(time=freq).sum(dim="time").values
+    np.testing.assert_allclose(optimized["excess"].squeeze().values, expected)
+    xr.testing.assert_allclose(optimized["excess"], reference["excess"])
+    xr.testing.assert_allclose(optimized["excess"], exact["excess"])
+
+
+@pytest.mark.parametrize("indicator_name", ["deficit", "excess"])
+@pytest.mark.parametrize("slice_mode", ["year", "month"])
+@pytest.mark.parametrize("chunked", [False, True])
+def test_excess_and_deficit_compiled_bootstrap_float32_with_floor(
+    monkeypatch: pytest.MonkeyPatch,
+    indicator_name: str,
+    slice_mode: str,
+    chunked: bool,
+) -> None:
+    time = xr.date_range("1990-01-01", "1996-12-31", freq="D")
+    rng = np.random.default_rng(42)
+    wet = rng.random(len(time)) > 0.45
+    values = np.where(wet, rng.gamma(1.2, 6.0, len(time)) + 0.2, 0.0).astype(np.float32)
+    pr = xr.DataArray(
+        values,
+        dims="time",
+        coords={"time": time},
+        name="pr",
+        attrs={"units": "mm/day"},
+    )
+    in_files = pr.chunk({"time": 365}).to_dataset() if chunked else pr.to_dataset()
+    threshold = build_threshold(
+        "90 doy_per",
+        reference_period=("1993-01-01", "1995-12-31"),
+        doy_window_width=5,
+        threshold_min_value="1 mm/day",
+    )
+    common_kwargs = {
+        "in_files": in_files,
+        "var_name": "pr",
+        "threshold": threshold,
+        "slice_mode": slice_mode,
+    }
+    indicator_fn = getattr(icclim, indicator_name)
+
+    monkeypatch.setenv("ICCLIM_BOOTSTRAP_MODE", "default")
+    reference = indicator_fn(**common_kwargs).compute()
+    monkeypatch.setenv("ICCLIM_BOOTSTRAP_MODE", "safe")
+    exact = indicator_fn(**common_kwargs).compute()
+    monkeypatch.delenv("ICCLIM_BOOTSTRAP_MODE")
+    optimized = indicator_fn(**common_kwargs).compute()
+
+    assert float(optimized[indicator_name].sum()) > 0
+    xr.testing.assert_allclose(
+        optimized[indicator_name],
+        reference[indicator_name],
+        rtol=1e-5,
+        atol=1e-4,
+    )
+    xr.testing.assert_allclose(
+        optimized[indicator_name],
+        exact[indicator_name],
+        rtol=1e-5,
+        atol=1e-4,
+    )
+
+
 @pytest.mark.parametrize(
     "calendar",
     ["360_day", "365_day", "noleap", "366_day", "all_leap"],
