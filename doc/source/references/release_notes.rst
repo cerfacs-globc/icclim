@@ -6,6 +6,9 @@
 Unreleased
 **********
 
+-  [Doc] The page "What is a climate index" describes the indices as they are computed
+   and lists the 66 indices of the registry.
+
 -  [Behaviour change] The reference and the exact percentile bootstrap paths compute the
    percentiles of the replicates with the circular window of icclim, as the compiled
    path does (issue #756, first part). The compiled path is unchanged.
