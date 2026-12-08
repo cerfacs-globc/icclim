@@ -503,7 +503,7 @@ class EcadIndexRegistry(Registry[StandardIndex]):
         threshold={"query": "> 75 period_per", "threshold_min_value": "1 mm/day"},
         output_unit="day",
         definition="Days with RR > 75th percentile of daily amounts"
-        " (moderate wet days) (d).",
+        " (moderate wet days).",
         source=ECAD_ATBD,
         short_name="R75p",
         group=IndexGroupRegistry.RAIN,
@@ -528,8 +528,7 @@ class EcadIndexRegistry(Registry[StandardIndex]):
         indicator=GenericIndicatorRegistry.CountOccurrences,
         threshold={"query": "> 95 period_per", "threshold_min_value": "1 mm/day"},
         output_unit="day",
-        definition="Days with RR > 95th percentile of daily amounts"
-        " (very wet days) (days).",
+        definition="Days with RR > 95th percentile of daily amounts (very wet days).",
         source=ECAD_ATBD,
         short_name="R95p",
         group=IndexGroupRegistry.RAIN,
@@ -628,7 +627,7 @@ class EcadIndexRegistry(Registry[StandardIndex]):
         ],
         output_unit="day",
         definition="Days with TG < 25th percentile of daily mean temperature and"
-        " RR <25th percentile of daily precipitation sum (cold/dry days).",
+        " RR < 25th percentile of wet-day precipitation (RR >= 1 mm) (cold/dry days).",
         source=ECAD_ATBD,
         short_name="CD",
         group=IndexGroupRegistry.TEMPERATURE | IndexGroupRegistry.RAIN,
@@ -645,7 +644,7 @@ class EcadIndexRegistry(Registry[StandardIndex]):
         ],
         output_unit="day",
         definition="Days with TG < 25th percentile of daily mean temperature and"
-        " RR >75th percentile of daily precipitation sum (cold/wet days).",
+        " RR > 75th percentile of wet-day precipitation (RR >= 1 mm) (cold/wet days).",
         source=ECAD_ATBD,
         short_name="CW",
         group=IndexGroupRegistry.TEMPERATURE | IndexGroupRegistry.RAIN,
@@ -662,7 +661,7 @@ class EcadIndexRegistry(Registry[StandardIndex]):
         ],
         output_unit="day",
         definition="Days with TG > 75th percentile of daily mean temperature and"
-        " RR <25th percentile of daily precipitation sum (warm/dry days).",
+        " RR < 25th percentile of wet-day precipitation (RR >= 1 mm) (warm/dry days).",
         source=ECAD_ATBD,
         short_name="WD",
         group=IndexGroupRegistry.TEMPERATURE | IndexGroupRegistry.RAIN,
@@ -679,7 +678,7 @@ class EcadIndexRegistry(Registry[StandardIndex]):
         ],
         output_unit="day",
         definition="Days with TG > 75th percentile of daily mean temperature and"
-        " RR >75th percentile of daily precipitation sum (warm/wet days).",
+        " RR > 75th percentile of wet-day precipitation (RR >= 1 mm) (warm/wet days).",
         source=ECAD_ATBD,
         short_name="WW",
         group=IndexGroupRegistry.TEMPERATURE | IndexGroupRegistry.RAIN,
