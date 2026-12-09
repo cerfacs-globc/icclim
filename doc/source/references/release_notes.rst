@@ -144,7 +144,7 @@ Unreleased
       -  the values are bit for bit identical (0 differing values in the three cases);
       -  the peak memory is similar (1.84 to 1.93 GiB).
 
-      Measured on synthetic data (random daily float32 series with a seasonal cycle, an
+   -  Measured on synthetic data (random daily float32 series with a seasonal cycle, an
       8 x 8 grid, study period 10 years longer than the base period, 4 core machine,
       ``TX90p``-style yearly count, time of the compiled kernel, old / new):
 
@@ -233,8 +233,6 @@ Unreleased
       indices) uses the new percentile; the other bootstrap kernels only get the new
       loop order. ``ICCLIM_BOOTSTRAP_PERCENTILE=reference`` selects the previous count
       kernel.
-   -  Known: with ``only_leap_years`` the compiled path is not used, the computation
-      falls back to another path and is not faster (issue #755).
 
 -  [Fix] In-base years of the percentile count indices are averaged over the bootstrap
    replicates instead of being cast to boolean (issue #753).
