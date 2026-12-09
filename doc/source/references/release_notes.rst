@@ -6,6 +6,20 @@
 Unreleased
 **********
 
+-  [Fix] ``out_unit="%"`` on ``count_occurrences`` (and the indices built on it) now divides
+   the count by the number of time steps the period contains in the calendar and at the
+   source frequency of the data (issues #351 and #407). First affected version: not measured.
+
+   -  Before: a custom season (``slice_mode=["season", [1, 2, 3]]``) was divided by the
+      length of a year (``[1, 2, 3]`` gave 4.92 where 19.78 is right), the DJF season that
+      starts the year before a leap year was divided by 91 instead of 90, and hourly or
+      sub-daily data were divided by a number of days (391.8 for 1434 hours of a year, 16.3
+      is right).
+   -  The denominator is nominal, as before: an incomplete period at the edge of the data is
+      still divided by the steps of the full period, and still gives NaN unless
+      ``allow_missing_periods=True``. The values that were already right (year, month
+      and the fixed seasons of daily data in the standard and noleap calendars) are unchanged.
+
 -  [Behaviour change] The percentile bootstrap with ``only_leap_years=True`` gives
    different counts for the years of the base period (they were wrong, and zero for some
    of them), and the compiled path handles it (issue #755). This also fixes the counts of

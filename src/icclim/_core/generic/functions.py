@@ -58,7 +58,6 @@ from icclim._core.generic.bootstrap_capability import (
     get_optimized_scalar_bounded_bootstrap_spec,
 )
 from icclim._core.input_parsing import PercentileDataArray
-from icclim._core.model.cf_calendar import CfCalendarRegistry
 from icclim._core.model.operator import Operator, OperatorRegistry
 from icclim._core.xclim_compat import get_xclim_compute
 from icclim.exception import InvalidIcclimArgumentError
@@ -66,7 +65,6 @@ from icclim.frequency import (
     RUN_INDEXER,
     Frequency,
     FrequencyRegistry,
-    _build_resampled_time_bounds,
 )
 
 if TYPE_CHECKING:
@@ -237,7 +235,7 @@ def count_occurrences(
             if optimized_bounded_count is not None:
                 if to_percent:
                     optimized_bounded_count = _to_percent(
-                        optimized_bounded_count, resample_freq
+                        optimized_bounded_count, resample_freq, climate_vars[0]
                     )
                     optimized_bounded_count.attrs[UNITS_KEY] = "%"
                     return optimized_bounded_count
@@ -255,7 +253,9 @@ def count_occurrences(
         )
         if safe_bootstrapped is not None:
             if to_percent:
-                safe_bootstrapped = _to_percent(safe_bootstrapped, resample_freq)
+                safe_bootstrapped = _to_percent(
+                    safe_bootstrapped, resample_freq, climate_vars[0]
+                )
                 safe_bootstrapped.attrs[UNITS_KEY] = "%"
                 return safe_bootstrapped
             freq = check_freq(climate_vars[0].studied_data, dim="time")
@@ -280,7 +280,7 @@ def count_occurrences(
         combined_exceedance_mask.resample(time=resample_freq.pandas_freq)
     )
     if to_percent:
-        result = _to_percent(result, resample_freq)
+        result = _to_percent(result, resample_freq, climate_vars[0])
         result.attrs[UNITS_KEY] = "%"
         return result
     freq = check_freq(climate_vars[0].studied_data, dim="time")
@@ -3986,57 +3986,81 @@ def _longest_run_event_date(sample: DataArray) -> DataArray:
     return sample.fillna(0).idxmax(dim="time")
 
 
-def _to_percent(da: DataArray, sampling_freq: Frequency) -> DataArray:
-    if sampling_freq == FrequencyRegistry.MONTH:
-        period_length = da.time.dt.daysinmonth
-    elif sampling_freq == FrequencyRegistry.YEAR:
-        time_index = da.indexes.get("time")
-        calendar = (
-            CfCalendarRegistry.lookup(time_index.calendar)
-            if isinstance(time_index, xr.CFTimeIndex)
-            else None
-        )
-        if calendar is not None and calendar.days_in_year is not None:
-            period_length = xr.full_like(da, calendar.days_in_year)
-        else:
-            period_length = xr.full_like(da, 1)
-            leap_years = _is_leap_year(da)
-            period_length[{"time": leap_years}] = 366
-            period_length[{"time": ~leap_years}] = 365
-    elif sampling_freq == FrequencyRegistry.AMJJAS:
-        period_length = 183
-    elif sampling_freq == FrequencyRegistry.ONDJFM:
-        period_length = xr.full_like(da, 1)
-        leap_years = _is_leap_year(da, year_offset=1)
-        period_length[{"time": leap_years}] = 183
-        period_length[{"time": ~leap_years}] = 182
-    elif sampling_freq == FrequencyRegistry.DJF:
-        period_length = xr.full_like(da, 1)
-        leap_years = _is_leap_year(da)
-        period_length[{"time": leap_years}] = 91
-        period_length[{"time": ~leap_years}] = 90
-    elif sampling_freq in [FrequencyRegistry.MAM, FrequencyRegistry.JJA]:
-        period_length = 92
-    elif sampling_freq == FrequencyRegistry.SON:
-        period_length = 91
-    else:
-        bounds = _build_resampled_time_bounds(da, sampling_freq.pandas_freq)
-        period_length = xr.DataArray(
-            [Timedelta(end - start).days + 1 for start, end in bounds],
-            dims="time",
-            coords={"time": da.time},
-        )
-    da = da / period_length * 100
+def _to_percent(
+    da: DataArray,
+    sampling_freq: Frequency,
+    climate_var: ClimateVariable,
+) -> DataArray:
+    """
+    Express a count of time steps as a percentage of the steps of each period.
+
+    The denominator is the number of time steps that a complete period contains for
+    the calendar and the frequency of the input data, whatever the slice mode.
+    """
+    time_steps = _count_time_steps_per_period(da, sampling_freq, climate_var)
+    # A period without any time step has a count of 0: keep it at 0 %.
+    da = da / time_steps.where(time_steps > 0, np.inf) * 100
     da.attrs[UNITS_KEY] = PART_OF_A_WHOLE_UNIT
     return da
 
 
-def _is_leap_year(da: DataArray, year_offset: int = 0) -> np.ndarray:
-    time_index = da.indexes.get("time")
-    years = da.time.dt.year + year_offset
-    if isinstance(time_index, xr.CFTimeIndex):
-        return CfCalendarRegistry.lookup(time_index.calendar).is_leap(years)
-    return (years % 4 == 0) & ((years % 100 != 0) | (years % 400 == 0))
+def _count_time_steps_per_period(
+    da: DataArray,
+    sampling_freq: Frequency,
+    climate_var: ClimateVariable,
+) -> DataArray:
+    """
+    Count the time steps that each complete period of ``da`` contains.
+
+    A reference time axis with the calendar and the frequency of the input data is
+    built over complete periods, selected as the input data is (months, season or
+    spatially varying season), then resampled as the count is. The periods at the
+    edges of the data are therefore counted as complete periods, like the other ones.
+    """
+    from pandas.tseries.frequencies import to_offset  # noqa: PLC0415
+    from pandas.tseries.offsets import Day, Tick  # noqa: PLC0415
+    from xclim.core.calendar import select_time  # noqa: PLC0415
+
+    from icclim._core.generic.indicator import _spatial_season_mask  # noqa: PLC0415
+
+    time_index = climate_var.studied_data.indexes["time"]
+    use_cftime = isinstance(time_index, xr.CFTimeIndex)
+    calendar = time_index.calendar if use_cftime else "standard"
+    first, last = time_index[0], time_index[-1]
+    source_freq = climate_var.source_frequency.pandas_freq
+    try:
+        step_seconds = to_timedelta(to_offset(source_freq)).total_seconds()
+        seconds_of_day = first.hour * 3600 + first.minute * 60 + first.second
+        time_of_day = seconds_of_day % step_seconds
+    except (ValueError, TypeError):
+        time_of_day = first.hour * 3600 + first.minute * 60 + first.second
+    if isinstance(to_offset(sampling_freq.pandas_freq), (Tick, Day)):
+        # periods of a fixed number of steps start at the first time step
+        start = first.isoformat()
+    else:
+        hours, rest = divmod(int(time_of_day), 3600)
+        start = (
+            f"{first.year - 1:04d}-01-01T{hours:02d}:{rest // 60:02d}:{rest % 60:02d}"
+        )
+    reference_time = xr.date_range(
+        start,
+        f"{last.year + 2:04d}-01-01",
+        freq=source_freq,
+        calendar=calendar,
+        use_cftime=use_cftime,
+        inclusive="left",
+    )
+    ones = xr.DataArray(
+        np.ones(len(reference_time)),
+        dims="time",
+        coords={"time": reference_time},
+    )
+    if sampling_freq.seasonal_bounds is not None:
+        ones = ones * _spatial_season_mask(ones, *sampling_freq.seasonal_bounds)
+    elif sampling_freq.indexer:
+        ones = select_time(ones, **sampling_freq.indexer, drop=True)
+    time_steps = ones.resample(time=sampling_freq.pandas_freq).sum(dim="time")
+    return time_steps.reindex(time=da.time)
 
 
 def _is_rate(query: Quantity | DataArray) -> bool:
