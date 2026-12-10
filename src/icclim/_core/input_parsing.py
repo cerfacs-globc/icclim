@@ -23,7 +23,6 @@ from icclim._core.constants import (
     UNITS_KEY,
     VALID_PERCENTILE_DIMENSION,
 )
-from icclim._core.model.cf_calendar import CfCalendarRegistry
 from icclim._core.model.standard_variable import (
     StandardVariable,
     StandardVariableRegistry,
@@ -743,7 +742,7 @@ def _drop_february_29_if_requested(
     if not ignore_feb29th:
         return studied_data
 
-    return studied_data.convert_calendar(CfCalendarRegistry.NO_LEAP.name)
+    return studied_data.convert_calendar("noleap")
 
 
 def _apply_default_units(
