@@ -4100,6 +4100,18 @@ def check_freq(da: xr.DataArray, dim: str = "time", strict: bool = True) -> str 
 
     # Otherwise, try pandas inference
     try:
+        index = da.indexes.get(dim)
+        if isinstance(index, xr.CFTimeIndex):
+            # pandas cannot build a date range from a cftime start
+            return xr.infer_freq(
+                xr.date_range(
+                    start=times[0],
+                    periods=len(times),
+                    freq=median_delta,
+                    calendar=index.calendar,
+                    use_cftime=True,
+                )
+            )
         return infer_freq(
             date_range(start=times[0], periods=len(times), freq=median_delta)
         )

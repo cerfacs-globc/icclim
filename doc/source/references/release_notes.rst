@@ -6,6 +6,17 @@
 Unreleased
 **********
 
+-  [Fix] Sub-daily input on a cftime time axis (the ``noleap``, ``360_day``, ``all_leap``
+   and ``julian`` calendars, or the standard calendar read with ``use_cftime=True``) no
+   longer fails with ``ValueError: [icclim] Unable to infer frequency`` (issue #407).
+   First affected version: not measured.
+
+   -  Before: the sampling frequency of the input was inferred with pandas, which cannot
+      build a date range from a cftime start, so every index failed on 1h, 3h, 6h and
+      12h cftime input. Daily cftime input and sub-daily input with a pandas time axis
+      were not affected. A series whose time steps are not regular (for example repeated
+      time steps) still raises the same error.
+
 -  [Fix] ``out_unit="%"`` on ``count_occurrences`` (and the indices built on it) now divides
    the count by the number of time steps the period contains in the calendar and at the
    source frequency of the data (issues #351 and #407). First affected version: not measured.
