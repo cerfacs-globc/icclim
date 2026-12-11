@@ -27,7 +27,7 @@ BASE_INDICES = [
     ("max_consecutive_occurrence", {"threshold": ">= 288 K"}),
 ]
 IDS = [name for name, _ in BASE_INDICES]
-SLICES = ["month", "year"]
+SLICES = ["month", "year", "DJF", "ONDJFM"]
 
 
 def make_tas(
@@ -285,6 +285,35 @@ def test_result_does_not_depend_on_the_time_index_type(name, kwargs, slice_mode)
     np.testing.assert_allclose(
         expected.transpose("time", ...).values,
         actual.transpose("time", ...).values,
+    )
+
+
+@pytest.mark.parametrize("calendar", ["standard", "noleap", "360_day", "all_leap"])
+def test_count_does_not_depend_on_dask_chunks_on_cf_calendars(calendar):
+    # Eager versus chunked on each calendar, whatever the year length. The data are
+    # daily by construction here (a daily time axis built with xr.date_range).
+    n_steps = 360 if calendar == "360_day" else 365
+    time = xr.date_range(
+        "2001-01-01", periods=n_steps, freq="D", calendar=calendar, use_cftime=True
+    )
+    tas = xr.DataArray(
+        np.arange(n_steps) % 5,
+        dims="time",
+        coords={"time": time},
+        attrs={"units": "degC"},
+        name="tas",
+    )
+    kwargs = {
+        "index_name": "count_occurrences",
+        "var_name": "tas",
+        "threshold": ">= 2 degC",
+        "slice_mode": "year",
+        "out_file": None,
+    }
+    eager = icclim.index(in_files=tas.to_dataset(), **kwargs)
+    chunked = icclim.index(in_files=tas.chunk({"time": 30}).to_dataset(), **kwargs)
+    xr.testing.assert_allclose(
+        eager["count_occurrences"].compute(), chunked["count_occurrences"].compute()
     )
 
 
