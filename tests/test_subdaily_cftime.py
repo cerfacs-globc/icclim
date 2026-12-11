@@ -60,6 +60,7 @@ def test_yearly_count_of_subdaily_input(calendar, step, out_unit) -> None:
         threshold="> 290 K",
         slice_mode="year",
         out_unit=out_unit,
+        aggregation_frequency="timestep",
         logs_verbosity="SILENT",
     )
 

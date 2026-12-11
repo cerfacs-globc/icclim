@@ -23,6 +23,7 @@ from icclim._core.input_parsing import (
     guess_standard_variable,
     read_dataset,
 )
+from icclim._core.model.subdaily_guard import is_not_yet_subdaily_capable
 from icclim._core.subdaily_aggregation import (
     TIMESTEP,
     AggregationPlan,
@@ -198,6 +199,9 @@ def build_climate_vars(
         aggregation_min_valid_fraction
     )
     is_standard = standard_index is not None
+    if is_not_yet_subdaily_capable(standard_index):
+        # The guard raises its own clear error: do not aggregate only some variables.
+        aggregation_frequency = TIMESTEP
     acc = []
     for i, raw_climate_var in enumerate(climate_vars_dict.items()):
         if standard_index is not None and standard_index.input_variables is not None:
