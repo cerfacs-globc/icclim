@@ -39,7 +39,7 @@ def test_only_the_listed_indices_are_marked() -> None:
     assert marked == set(NOT_YET_SUBDAILY_CAPABLE_ECAD) | set(
         NOT_YET_SUBDAILY_CAPABLE_DCSC
     )
-    assert len(marked) == 22
+    assert len(marked) == 32
 
 
 def test_a_dcsc_name_does_not_mark_the_ecad_index_of_the_same_name() -> None:

@@ -14,8 +14,9 @@ from icclim.exception import InvalidIcclimArgumentError
 MARKED_ECAD = [
     "TG90p", "TN90p", "TX90p", "TG10p", "TN10p", "TX10p", "WSDI", "CSDI",
     "CD", "CW", "WD", "WW", "RX5day", "PRCPTOT", "HI", "BEDD", "vDTR", "GSL",
+    "R75p", "R95p", "R99p", "R75pTOT", "R95pTOT", "R99pTOT",
 ]  # fmt: skip
-MARKED_DCSC = ["TX10", "TX90", "TN10", "TN90"]
+MARKED_DCSC = ["TX10", "TX90", "TN10", "TN90", "PQ90", "PQ99", "R99", "PFL90"]
 UNMARKED = ["RR", "RX1day", "SDII", "SU", "FD", "CDD"]
 DAYS = 731  # 2000-2001
 
@@ -54,6 +55,10 @@ def _compute(standard_index, step: str) -> np.ndarray:
         "TX90",
         "TN10",
         "TN90",
+        "PQ90",
+        "PQ99",
+        "R99",
+        "PFL90",
     }:
         kwargs["base_period_time_range"] = ["2000-01-01", "2001-12-31"]
     result = icclim.index(

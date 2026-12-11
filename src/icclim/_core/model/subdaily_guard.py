@@ -22,7 +22,9 @@ if TYPE_CHECKING:
 
 # The value is the text of the registry definition (``StandardIndex.definition``) that
 # makes the index daily by definition. Every index listed here was measured to give a
-# different result on a daily series repeated 8 times as 3-hourly (#407 audit).
+# different result on sub-daily input (#407 audit). For the percentile indices (R75p,
+# R95p, R99p, their TOT variants, PQ90, PQ99, R99, PFL90) the percentile of a raw
+# sub-daily series is computed over the steps, not over the daily values.
 NOT_YET_SUBDAILY_CAPABLE_ECAD: dict[str, str] = {
     "TG90p": "Days when Tmean > 90th percentile.",
     "TN90p": "Days when Tmin > 90th percentile.",
@@ -40,6 +42,12 @@ NOT_YET_SUBDAILY_CAPABLE_ECAD: dict[str, str] = {
     "PRCPTOT": "Total precipitation during Wet Days.",
     "HI": "Huglin Index: sum from 1 April to 30 September of ((TG - 10) + (TX - 10)) / 2 * K (daily TG and TX).",
     "BEDD": "Biologically Effective Degree Days: sum from 1 April to 30 September of min(max((TX + TN) / 2 - 10, 0), 9).",
+    "R75p": "Days with RR > 75th percentile of daily amounts (moderate wet days).",
+    "R95p": "Days with RR > 95th percentile of daily amounts (very wet days).",
+    "R99p": "Days with RR > 99th percentile of daily amounts (extremely wet days).",
+    "R75pTOT": "Precipitation fraction due to moderate wet days (> 75th percentile).",
+    "R95pTOT": "Precipitation fraction due to very wet days (> 95th percentile).",
+    "R99pTOT": "Precipitation fraction due to extremely wet days (> 99th percentile).",
     "vDTR": "Mean day-to-day variation in Diurnal Temperature Range.",
     "GSL": "Growing season length (6 consecutive days, no sub-daily input in xclim).",
 }
@@ -48,6 +56,10 @@ NOT_YET_SUBDAILY_CAPABLE_DCSC: dict[str, str] = {
     "TX90": "Extrême chaud de la température maximale journalière (90e centile de la température maximale).",
     "TN10": "Extrême froid de la température minimale  journalière (10e centile de la température minimale).",
     "TN90": "Extrême chaud de la température minimale journalière (90e centile de la température minimale).",
+    "PQ90": "Précipitation quotidienne intense (90e centile des précipitations).",
+    "PQ99": "Précipitation quotidienne extrême (99e centile des précipitations).",
+    "R99": "Nombre de jours de précipitations extrêmes.",
+    "PFL90": "Fraction des précipitations journalières intenses.",
 }
 
 
