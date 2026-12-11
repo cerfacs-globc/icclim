@@ -8,6 +8,7 @@ from pandas import to_datetime
 
 from icclim._core.generic.functions import get_single_var
 from icclim._core.generic.indicator import Indicator
+from icclim._core.model.subdaily_guard import check_subdaily_input_supported
 from icclim._core.xclim_compat import (
     as_dataarray,
     get_comparison_kwarg,
@@ -44,6 +45,11 @@ class GrowingSeasonLength(Indicator):
         """Compute the growing season length."""
         import xclim  # noqa: PLC0415
 
+        # This indicator does not go through ``Indicator.preprocess``.
+        check_subdaily_input_supported(
+            config.standard_index,
+            config.climate_variables[0].source_frequency.pandas_freq,
+        )
         study, _ = get_single_var(config.climate_variables)
         kwargs = {
             "tas": study,
