@@ -160,7 +160,9 @@ time step, the aggregation and the arguments that change it.
    valid steps.
 -  Percentile thresholds and base periods are computed after the reduction, from the
    daily values, per day of year as for daily input (also for a reference variable).
--  The reduction is lazy: it works on dask arrays and does not load the data.
+-  The reduction is lazy: it works on dask arrays and does not load the data. The
+   optional package ``flox`` makes it much faster on large dask arrays and is recommended
+   for long hourly series.
 -  The aggregation is recorded in the ``history`` attribute of the result and in the
    provenance file.
 -  Indices that also use other variables than the temperature (precipitation, wind,
