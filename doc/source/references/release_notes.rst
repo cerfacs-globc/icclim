@@ -6,34 +6,42 @@
 Unreleased
 **********
 
--  [Enhancement] Sub-daily input (a time step finer than one day, such as hourly or
-   3-hourly data) to the ECA&D and DCSC indices that are computed from temperature
-   variables only now gives the same result as the daily input (issue #407). First
-   affected version: not measured.
+-  [Behaviour change] Sub-daily input (a time step finer than one day, such as hourly or
+   3-hourly data) to the indices that use temperature variables (``tas``, ``tasmax``,
+   ``tasmin``) is now aggregated to daily values by default, for the ECA&D and DCSC
+   indices and for the generic indices (issue #407). First affected version: not
+   measured.
 
-   -  The ``tas``, ``tasmax`` and ``tasmin`` variables are reduced to one value per UTC
-      calendar day before anything else is computed: the mean of the steps, the maximum
-      of the steps and the minimum of the steps. A new ``daily_aggregation`` field of
-      ``StandardVariable`` defines it. The percentile thresholds and the base period are
-      computed from the daily values, per day of year as for daily input. The reduction is
-      lazy and works on dask arrays.
-   -  The daily mean temperature of ``tas`` is the mean of the steps, which differs from
-      the ECA&D ATBD where it is ``(TX + TN) / 2``. Sub-daily ``tasmax`` and ``tasmin``
-      are interpreted as the maximum and the minimum within each time step.
-   -  A day with a missing time step is missing by default. The new
-      ``subdaily_min_valid_fraction`` parameter (default 1) sets the minimum fraction of
-      valid steps of a day.
-   -  The generic indices on sub-daily input to a temperature variable need the new
-      ``daily_aggregation`` argument (``"max"``, ``"min"``, ``"mean"``, ``"sum"``, or
-      ``"none"`` to keep the time steps), otherwise they raise an
-      ``InvalidIcclimArgumentError``.
-   -  TG90p, TN90p, TX90p, TG10p, TN10p, TX10p, WSDI, CSDI, HI, BEDD, vDTR, GSL and the DCSC
-      TX10, TX90, TN10 and TN90 are no longer guarded against sub-daily input. The other
-      temperature indices (TG, TN, TX, SU, FD, ...) used to count or average the time
-      steps and now use the daily values. The 16 indices that use precipitation (CD, CW, WD,
-      WW, RX5day, PRCPTOT, R75p, R95p, R99p, R75pTOT, R95pTOT, R99pTOT, and the DCSC PQ90,
-      PQ99, R99 and PFL90) still raise the error. Daily input is unchanged.
-   -  See :ref:`sub_daily_input`.
+   -  Before: the indices counted or averaged the time steps. For example SU on hourly
+      data counted hours, and a generic ``count_occurrences`` returned hours (or
+      3-hour steps) instead of days. Now the data are reduced to one value per UTC calendar
+      day first (``tasmax``: maximum of the steps, ``tasmin``: minimum, ``tas``: mean of
+      the steps), so the index gives the same result as for daily input, in days.
+      Sub-daily ``tasmax`` and ``tasmin`` values are interpreted as the maximum and the
+      minimum within each time step. The mean of the steps differs from the ECA&D ATBD,
+      which builds the daily mean temperature as ``(TX + TN) / 2``.
+   -  One warning per call names the time step, the aggregation and the arguments that
+      change it. The aggregation is recorded in the ``history`` attribute and in the
+      provenance.
+   -  To keep the time steps (the previous behaviour), pass the new keyword-only argument
+      ``subdaily_target_frequency="native"``. For a standard index it still raises for
+      the indices that are guarded against sub-daily input. A generic index also accepts
+      a fixed target frequency such as ``"6h"`` and the new ``subdaily_aggregation``
+      (``"max"``, ``"min"``, ``"mean"``, ``"sum"``), which is required to aggregate a
+      variable that has no standard aggregation.
+   -  A day with a missing time step is missing by default. The new keyword-only
+      ``subdaily_min_valid_fraction`` (default 1) sets the minimum fraction of valid steps
+      of a day. Percentile thresholds and base periods are computed from the daily
+      values, per day of year.
+   -  A generic index on a variable that is not a temperature variable (precipitation,
+      wind, sunshine, humidity...) is not changed yet: it keeps computing on the time
+      steps unless ``subdaily_aggregation`` is given. Their standard aggregation comes
+      later.
+   -  The 16 indices that use the temperature variables only and were guarded against
+      sub-daily input (TG90p, TN90p, TX90p, TG10p, TN10p, TX10p, WSDI, CSDI, HI, BEDD,
+      vDTR, GSL and the DCSC TX10, TX90, TN10 and TN90) are no longer guarded, see
+      :ref:`sub_daily_input`. The 16 indices that use precipitation still raise the
+      error. Daily input is unchanged.
 
 -  [Behaviour change] Sub-daily input to the indices that are defined on daily values now
    raises an ``InvalidIcclimArgumentError`` instead of silently returning step-based
