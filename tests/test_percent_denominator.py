@@ -51,6 +51,7 @@ def _count_percent(
         slice_mode=slice_mode,
         out_unit="%",
         allow_missing_periods=True,
+        aggregation_frequency="timestep",
         out_file=None,
         logs_verbosity="SILENT",
     )

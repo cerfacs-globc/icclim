@@ -23,6 +23,18 @@ from icclim._core.input_parsing import (
     guess_standard_variable,
     read_dataset,
 )
+from icclim._core.model.subdaily_guard import is_not_yet_subdaily_capable
+from icclim._core.subdaily_aggregation import (
+    TIMESTEP,
+    AggregationPlan,
+    aggregate_with_plan,
+    format_step,
+    is_daily_target,
+    is_subdaily_data,
+    source_step,
+    validate_aggregation_method,
+    validate_min_valid_fraction,
+)
 from icclim.exception import InvalidIcclimArgumentError
 from icclim.frequency import Frequency, FrequencyRegistry
 from icclim.threshold.factory import build_threshold
@@ -75,6 +87,7 @@ class ClimateVariable:
     is_reference: bool = False
     bootstrap: bool | None = None
     source_frequency_was_inferred: bool = True
+    aggregation_plan: AggregationPlan | None = None
 
     def build_indicator_metadata(
         self,
@@ -135,6 +148,9 @@ def build_climate_vars(
     standard_index: StandardIndex | None,
     is_compared_to_reference: bool,
     bootstrap: bool | None = None,
+    aggregation_method: str | None = None,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> list[ClimateVariable]:
     """
     Build a list of ClimateVariable from a dictionary of input files.
@@ -152,6 +168,10 @@ def build_climate_vars(
          as anomaly.
     standard_index: StandardIndex | None
         The standard index to compute.
+    daily_aggregation: str | None
+        For a generic index only, how sub-daily input is reduced to daily values.
+    aggregation_min_valid_fraction: float
+        Minimum fraction of valid time steps in a day to give a daily value.
 
     Returns
     -------
@@ -174,6 +194,14 @@ def build_climate_vars(
             f" zarr store."
         )
         raise InvalidIcclimArgumentError(msg)
+    aggregation_method = validate_aggregation_method(aggregation_method)
+    aggregation_min_valid_fraction = validate_min_valid_fraction(
+        aggregation_min_valid_fraction
+    )
+    is_standard = standard_index is not None
+    if is_not_yet_subdaily_capable(standard_index):
+        # The guard raises its own clear error: do not aggregate only some variables.
+        aggregation_frequency = TIMESTEP
     acc = []
     for i, raw_climate_var in enumerate(climate_vars_dict.items()):
         if standard_index is not None and standard_index.input_variables is not None:
@@ -198,6 +226,10 @@ def build_climate_vars(
             standard_var=standard_var,
             reference_period=reference_period,
             bootstrap=bootstrap,
+            aggregation_method=aggregation_method,
+            aggregation_frequency=aggregation_frequency,
+            aggregation_min_valid_fraction=aggregation_min_valid_fraction,
+            is_standard_index=is_standard,
         )
 
         acc.append(cv)
@@ -220,6 +252,10 @@ def build_climate_vars(
                 climate_vars_dict,
                 standard_var=standard_var,  # type: ignore[arg-type]
                 bootstrap=bootstrap,
+                aggregation_method=aggregation_method,
+                aggregation_frequency=aggregation_frequency,
+                aggregation_min_valid_fraction=aggregation_min_valid_fraction,
+                is_standard_index=is_standard,
             )
             acc.append(added_var)
 
@@ -234,6 +270,10 @@ def build_climate_var(
     standard_var: StandardVariable | None,
     reference_period: Sequence[datetime | str] | None = None,
     bootstrap: bool | None = None,
+    aggregation_method: str | None = None,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
+    is_standard_index: bool = False,
 ) -> ClimateVariable:
     """
     Build a ClimateVariable object.
@@ -253,6 +293,16 @@ def build_climate_var(
     standard_var : StandardVariable | None
         The standard variable to use for the climate variable. If None, the input
         data will be used to guess the standard variable.
+    aggregation_method : str | None
+        ``max``, ``min``, ``mean`` or ``sum``: how sub-daily data are reduced. By
+        default the ``daily_aggregation`` of the standard variable.
+    aggregation_frequency : str | None
+        ``"daily"`` (default), ``"timestep"`` to keep the time step, or a frequency such as
+        ``"6h"`` (generic indices only).
+    aggregation_min_valid_fraction : float
+        Minimum fraction of valid time steps in a day to give a daily value.
+    is_standard_index : bool
+        Whether the variable is an input of an ECA&D or DCSC index.
 
     Returns
     -------
@@ -315,6 +365,16 @@ def build_climate_var(
         standard_var.default_units if standard_var else None,
         standard_var=standard_var,
     )
+    plan = _resolve_aggregation_plan(
+        studied_data,
+        standard_var,
+        climate_var_name,
+        aggregation_method,
+        aggregation_frequency,
+        aggregation_min_valid_fraction,
+        is_standard_index=is_standard_index,
+    )
+    studied_data = aggregate_with_plan(studied_data, plan)
     if climate_var_thresh is not None:
         threshold_prepare_data = _build_threshold_prepare_data(
             original_data=study_ds[climate_var_name],
@@ -322,6 +382,8 @@ def build_climate_var(
             ignore_feb29th=ignore_feb29th,
             standard_var=standard_var,
         )
+        # the percentile thresholds are computed from the daily values
+        threshold_prepare_data = aggregate_with_plan(threshold_prepare_data, plan)
         climate_var_thresh = _prepare_climate_variable_threshold(
             climate_var_thresh=climate_var_thresh,
             original_data=threshold_prepare_data,
@@ -344,6 +406,73 @@ def build_climate_var(
         ),
         bootstrap=bootstrap,
         source_frequency_was_inferred=source_frequency_was_inferred,
+        aggregation_plan=plan,
+    )
+
+
+def _resolve_aggregation_plan(
+    data: DataArray,
+    standard_var: StandardVariable | None,
+    variable_name: str,
+    aggregation_method: str | None,
+    aggregation_frequency: str | None,
+    min_valid_fraction: float,
+    *,
+    is_standard_index: bool,
+) -> AggregationPlan | None:
+    """
+    Find how to reduce sub-daily ``data``, None when the data are kept as they are.
+
+    By default sub-daily data are reduced to daily values with the aggregation of the
+    standard variable. A standard index is daily by definition, so it only accepts the
+    daily target or ``"timestep"`` (the time step, which the guard of the indices that are
+    not sub-daily capable may still reject). A generic index also accepts another
+    target frequency, and an explicit aggregation function for any variable. A generic
+    index on a variable without a standard aggregation is not changed unless the
+    function is given.
+    """
+    if not is_subdaily_data(data):
+        return None
+    target = (aggregation_frequency or "daily").strip()
+    if target.lower() == TIMESTEP:
+        return None
+    standard = standard_var.daily_aggregation if standard_var is not None else None
+    is_daily = is_daily_target(target)
+    if is_standard_index:
+        if not is_daily:
+            msg = (
+                "[icclim] A standard index is defined on daily values:"
+                f" aggregation_frequency='{target}' is only for generic indices."
+                " Accepted values: 'daily' (default) or 'timestep'."
+            )
+            raise InvalidIcclimArgumentError(msg)
+        if aggregation_method is not None and aggregation_method != standard:
+            msg = (
+                "[icclim] aggregation_method is only for generic indices: the"
+                f" standard variable {getattr(standard_var, 'short_name', None)} is"
+                f" aggregated with {standard!r} by the standard indices."
+            )
+            raise InvalidIcclimArgumentError(msg)
+        how = standard
+    else:
+        how = aggregation_method or standard
+        if how is None:
+            if is_daily:
+                return None  # no known aggregation: unchanged until it is defined
+            msg = (
+                f"[icclim] aggregation_frequency='{target}' needs"
+                f" aggregation_method for the variable '{variable_name}'."
+            )
+            raise InvalidIcclimArgumentError(msg)
+    if how is None:
+        return None
+    step = source_step(data)
+    return AggregationPlan(
+        how=how,
+        target_frequency="daily" if is_daily else target,
+        min_valid_fraction=min_valid_fraction,
+        source_step=format_step(step),  # type: ignore[arg-type]
+        variable=variable_name,
     )
 
 
@@ -456,6 +585,10 @@ def _build_reference_variable(
     in_files: dict[str, InFileDictionary],
     standard_var: StandardVariable,
     bootstrap: bool | None = None,
+    aggregation_method: str | None = None,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
+    is_standard_index: bool = False,
 ) -> ClimateVariable:
     """
     Add a secondary variable for indices such as anomaly.
@@ -479,8 +612,19 @@ def _build_reference_variable(
             standard_var=standard_var,
             var_name=var_name,
         )
+    reference_source = study_ds[var_name]
+    plan = _resolve_aggregation_plan(
+        reference_source,
+        standard_var,
+        var_name,
+        aggregation_method,
+        aggregation_frequency,
+        aggregation_min_valid_fraction,
+        is_standard_index=is_standard_index,
+    )
+    reference_source = aggregate_with_plan(reference_source, plan)
     studied_data = build_reference_da(
-        study_ds[var_name],
+        reference_source,
         reference_period,
         only_leap_years=False,
         percentile_min_value=None,
