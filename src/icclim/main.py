@@ -1703,8 +1703,7 @@ def _warn_about_aggregation_method(
         + "; ".join(p.describe() for p in plans)
         + ". Use aggregation_frequency='timestep' to keep the time step"
         + (
-            " (an index that does not support sub-daily input yet then raises an"
-            " error)"
+            " (an index that does not support sub-daily input yet then raises an error)"
             if standard_index is not None
             else ""
         )

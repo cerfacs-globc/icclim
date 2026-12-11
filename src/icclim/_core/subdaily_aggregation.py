@@ -22,6 +22,8 @@ if TYPE_CHECKING:
 DAILY_AGGREGATIONS = ("max", "min", "mean", "sum")
 TIMESTEP = "timestep"
 _ONE_DAY = pd.Timedelta("1D")
+_MIN_STEPS_FOR_A_STEP = 2
+_TOLERANCE = 1e-9
 
 
 def validate_aggregation_method(how: str | None) -> str | None:
@@ -51,7 +53,7 @@ def validate_min_valid_fraction(fraction: float) -> float:
 
 def source_step(da: DataArray) -> pd.Timedelta | None:
     """Median time step of the data, or None if it cannot be computed."""
-    if "time" not in da.coords or da.sizes.get("time", 0) < 2:
+    if "time" not in da.coords or da.sizes.get("time", 0) < _MIN_STEPS_FOR_A_STEP:
         return None
     times = da["time"].to_numpy()
     try:
@@ -81,13 +83,13 @@ def steps_per_day(da: DataArray) -> int:
         msg = "[icclim] Cannot derive the time step of the input data."
         raise InvalidIcclimArgumentError(msg)
     ratio = _ONE_DAY / step
-    if abs(ratio - round(ratio)) > 1e-9:
+    if abs(ratio - round(ratio)) > _TOLERANCE:
         msg = (
             f"[icclim] The time step of the input data ({step}) does not divide one"
             " day evenly, it cannot be reduced to daily values."
         )
         raise InvalidIcclimArgumentError(msg)
-    return int(round(ratio))
+    return round(ratio)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -185,7 +187,7 @@ def aggregate_to_frequency(
         )
         raise InvalidIcclimArgumentError(msg)
     ratio = target / step
-    if abs(ratio - round(ratio)) > 1e-9:
+    if abs(ratio - round(ratio)) > _TOLERANCE:
         msg = (
             f"[icclim] The time step of the input data ({step}) does not divide"
             f" '{target_frequency}' evenly, it cannot be reduced to it."
@@ -199,9 +201,7 @@ def aggregate_to_frequency(
     valid = da.notnull().resample(time=resample_freq).sum()
     reduced = reduced.where(valid >= min_count)
     reduced.attrs = dict(da.attrs)
-    reduced["time"].attrs = {
-        k: v for k, v in da["time"].attrs.items() if k != "freq"
-    }
+    reduced["time"].attrs = {k: v for k, v in da["time"].attrs.items() if k != "freq"}
     reduced["time"].encoding = dict(da["time"].encoding)
     return reduced
 

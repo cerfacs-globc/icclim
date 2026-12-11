@@ -21,7 +21,11 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from icclim.logger import Verbosity
-    from icclim._core.model.icclim_types import FrequencyLike, InFileLike, SamplingMethodLike
+    from icclim._core.model.icclim_types import (
+        FrequencyLike,
+        InFileLike,
+        SamplingMethodLike,
+    )
     from icclim._core.model.index_config import CompletenessLike
     from icclim.frequency import Frequency
     from icclim._core.model.netcdf_version import NetcdfVersion
@@ -110,7 +114,7 @@ def tg(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -122,8 +126,8 @@ def tg(
     TG: Mean of daily mean temperature.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -250,13 +254,14 @@ def tg(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.TG,
         in_files=in_files,
@@ -292,7 +297,7 @@ def tn(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -304,8 +309,8 @@ def tn(
     TN: Mean of daily minimum temperature.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -432,13 +437,14 @@ def tn(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.TN,
         in_files=in_files,
@@ -474,7 +480,7 @@ def tx(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -486,8 +492,8 @@ def tx(
     TX: Mean of daily maximum temperature.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -614,13 +620,14 @@ def tx(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.TX,
         in_files=in_files,
@@ -656,7 +663,7 @@ def dtr(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -668,7 +675,7 @@ def dtr(
     DTR: Mean Diurnal Temperature Range.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
+
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. ``DTR`` is the mean of ``TX - TN``. The first name is the daily
@@ -677,7 +684,7 @@ def dtr(
        "tasmin"])``. With the names in the other order, the result is the mean of
        ``TN - TX``, negative.
 
-    
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -804,13 +811,14 @@ def dtr(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.DTR,
         in_files=in_files,
@@ -846,7 +854,7 @@ def etr(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -858,7 +866,7 @@ def etr(
     ETR: Intra-period extreme temperature range.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
+
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. ``ETR`` is ``max(TX) - min(TN)`` over each period. The first name is
@@ -868,7 +876,7 @@ def etr(
        the other order, the result is ``max(TN) - min(TX)``, a different quantity,
        not the opposite of ``ETR``.
 
-    
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -995,13 +1003,14 @@ def etr(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.ETR,
         in_files=in_files,
@@ -1037,7 +1046,7 @@ def vdtr(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -1049,8 +1058,8 @@ def vdtr(
     vDTR: Mean day-to-day variation in Diurnal Temperature Range, using only differences within each output period and dividing by the number of valid differences (not the ATBD's number of days in the period).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1177,13 +1186,14 @@ def vdtr(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.VDTR,
         in_files=in_files,
@@ -1219,7 +1229,7 @@ def su(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -1231,8 +1241,8 @@ def su(
     SU: Number of Summer Days (Tmax > 25C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1359,13 +1369,14 @@ def su(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.SU,
         in_files=in_files,
@@ -1404,7 +1415,7 @@ def tr(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -1416,8 +1427,8 @@ def tr(
     TR: Number of Tropical Nights (Tmin > 20C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1544,13 +1555,14 @@ def tr(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.TR,
         in_files=in_files,
@@ -1593,7 +1605,7 @@ def wsdi(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -1606,8 +1618,8 @@ def wsdi(
     WSDI: Warm-spell duration index (days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1784,13 +1796,14 @@ def wsdi(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.WSDI,
         in_files=in_files,
@@ -1842,7 +1855,7 @@ def tg90p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -1854,8 +1867,8 @@ def tg90p(
     TG90p: Days when Tmean > 90th percentile.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2008,13 +2021,14 @@ def tg90p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.TG90P,
         in_files=in_files,
@@ -2065,7 +2079,7 @@ def tn90p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -2077,8 +2091,8 @@ def tn90p(
     TN90p: Days when Tmin > 90th percentile.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2231,13 +2245,14 @@ def tn90p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.TN90P,
         in_files=in_files,
@@ -2288,7 +2303,7 @@ def tx90p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -2300,8 +2315,8 @@ def tx90p(
     TX90p: Days when Tmax > 90th daily percentile.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2454,13 +2469,14 @@ def tx90p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.TX90P,
         in_files=in_files,
@@ -2507,7 +2523,7 @@ def txx(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -2519,8 +2535,8 @@ def txx(
     TXx: Maximum daily maximum temperature.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2647,13 +2663,14 @@ def txx(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.TXX,
         in_files=in_files,
@@ -2689,7 +2706,7 @@ def tnx(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -2701,8 +2718,8 @@ def tnx(
     TNx: Maximum daily minimum temperature.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2829,13 +2846,14 @@ def tnx(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.TNX,
         in_files=in_files,
@@ -2871,7 +2889,7 @@ def csu(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = None,
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -2884,7 +2902,7 @@ def csu(
     CSU: Maximum number of consecutive summer days (Tmax >25 C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
+
     .. warning::
        Since icclim 7.4.0, the default is ``run_index="last"``: a run crossing
        a period boundary is counted in the period where it ends. A dry spell
@@ -2898,7 +2916,7 @@ def csu(
        PXCDD, PXCWD and this generic operation use the same convention for
        consistency; the ATBD does not require it for those indices.
 
-    
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3049,13 +3067,14 @@ def csu(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.CSU,
         in_files=in_files,
@@ -3095,7 +3114,7 @@ def gd4(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -3107,8 +3126,8 @@ def gd4(
     GD4: Growing degree days (sum of Tmean > 4 C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3235,13 +3254,14 @@ def gd4(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.GD4,
         in_files=in_files,
@@ -3280,7 +3300,7 @@ def fd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -3292,8 +3312,8 @@ def fd(
     FD: Number of Frost Days (Tmin < 0C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3420,13 +3440,14 @@ def fd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.FD,
         in_files=in_files,
@@ -3465,7 +3486,7 @@ def cfd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = None,
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -3478,7 +3499,7 @@ def cfd(
     CFD: Maximum number of consecutive frost days (Tmin < 0 C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
+
     .. warning::
        Since icclim 7.4.0, the default is ``run_index="last"``: a run crossing
        a period boundary is counted in the period where it ends. A dry spell
@@ -3492,7 +3513,7 @@ def cfd(
        PXCDD, PXCWD and this generic operation use the same convention for
        consistency; the ATBD does not require it for those indices.
 
-    
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3643,13 +3664,14 @@ def cfd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.CFD,
         in_files=in_files,
@@ -3689,7 +3711,7 @@ def hd17(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -3701,8 +3723,8 @@ def hd17(
     HD17: Heating degree days (sum of Tmean < 17 C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3829,13 +3851,14 @@ def hd17(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.HD17,
         in_files=in_files,
@@ -3874,7 +3897,7 @@ def id(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -3886,8 +3909,8 @@ def id(
     ID: Number of sharp Ice Days (Tmax < 0C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -4014,13 +4037,14 @@ def id(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.ID,
         in_files=in_files,
@@ -4063,7 +4087,7 @@ def tg10p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -4075,8 +4099,8 @@ def tg10p(
     TG10p: Days when Tmean < 10th percentile.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -4229,13 +4253,14 @@ def tg10p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.TG10P,
         in_files=in_files,
@@ -4286,7 +4311,7 @@ def tn10p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -4298,8 +4323,8 @@ def tn10p(
     TN10p: Days when Tmin < 10th percentile.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -4452,13 +4477,14 @@ def tn10p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.TN10P,
         in_files=in_files,
@@ -4509,7 +4535,7 @@ def tx10p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -4521,8 +4547,8 @@ def tx10p(
     TX10p: Days when Tmax < 10th percentile.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -4675,13 +4701,14 @@ def tx10p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.TX10P,
         in_files=in_files,
@@ -4728,7 +4755,7 @@ def txn(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -4740,8 +4767,8 @@ def txn(
     TXn: Minimum daily maximum temperature.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -4868,13 +4895,14 @@ def txn(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.TXN,
         in_files=in_files,
@@ -4910,7 +4938,7 @@ def tnn(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -4922,8 +4950,8 @@ def tnn(
     TNn: Minimum daily minimum temperature.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -5050,13 +5078,14 @@ def tnn(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.TNN,
         in_files=in_files,
@@ -5096,7 +5125,7 @@ def csdi(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -5109,8 +5138,8 @@ def csdi(
     CSDI: Cold-spell duration index (days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -5287,13 +5316,14 @@ def csdi(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.CSDI,
         in_files=in_files,
@@ -5341,7 +5371,7 @@ def cdd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = None,
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -5354,7 +5384,7 @@ def cdd(
     CDD: Maximum consecutive dry days (Precip < 1mm).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
+
     .. warning::
        Since icclim 7.4.0, the default is ``run_index="last"``: a run crossing
        a period boundary is counted in the period where it ends. A dry spell
@@ -5368,7 +5398,7 @@ def cdd(
        PXCDD, PXCWD and this generic operation use the same convention for
        consistency; the ATBD does not require it for those indices.
 
-    
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -5519,13 +5549,14 @@ def cdd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.CDD,
         in_files=in_files,
@@ -5565,7 +5596,7 @@ def prcptot(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -5577,8 +5608,8 @@ def prcptot(
     PRCPTOT: Total precipitation during Wet Days.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -5705,13 +5736,14 @@ def prcptot(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.PRCPTOT,
         in_files=in_files,
@@ -5750,7 +5782,7 @@ def rr1(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -5762,8 +5794,8 @@ def rr1(
     RR1: Number of Wet Days (precip >= 1 mm).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -5890,13 +5922,14 @@ def rr1(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.RR1,
         in_files=in_files,
@@ -5935,7 +5968,7 @@ def sdii(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -5947,8 +5980,8 @@ def sdii(
     SDII: Average precipitation during Wet Days (SDII).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -6075,13 +6108,14 @@ def sdii(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.SDII,
         in_files=in_files,
@@ -6120,7 +6154,7 @@ def cwd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = None,
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -6133,7 +6167,7 @@ def cwd(
     CWD: Maximum consecutive wet days (Precip >= 1mm).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
+
     .. warning::
        Since icclim 7.4.0, the default is ``run_index="last"``: a run crossing
        a period boundary is counted in the period where it ends. A dry spell
@@ -6147,7 +6181,7 @@ def cwd(
        PXCDD, PXCWD and this generic operation use the same convention for
        consistency; the ATBD does not require it for those indices.
 
-    
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -6298,13 +6332,14 @@ def cwd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.CWD,
         in_files=in_files,
@@ -6344,7 +6379,7 @@ def rr(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -6356,8 +6391,8 @@ def rr(
     RR: Precipitation sum (mm).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -6484,13 +6519,14 @@ def rr(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.RR,
         in_files=in_files,
@@ -6526,7 +6562,7 @@ def r10mm(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -6538,8 +6574,8 @@ def r10mm(
     R10mm: Number of heavy precipitation days (Precip >=10mm).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -6666,13 +6702,14 @@ def r10mm(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.R10MM,
         in_files=in_files,
@@ -6711,7 +6748,7 @@ def r20mm(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -6723,8 +6760,8 @@ def r20mm(
     R20mm: Number of very heavy precipitation days (Precip >= 20mm).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -6851,13 +6888,14 @@ def r20mm(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.R20MM,
         in_files=in_files,
@@ -6896,7 +6934,7 @@ def rx1day(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -6908,8 +6946,8 @@ def rx1day(
     RX1day: Maximum 1-day total precipitation.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -7036,13 +7074,14 @@ def rx1day(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.RX1DAY,
         in_files=in_files,
@@ -7078,7 +7117,7 @@ def rx5day(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -7090,8 +7129,8 @@ def rx5day(
     RX5day: Maximum 5-day total precipitation.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -7218,13 +7257,14 @@ def rx5day(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.RX5DAY,
         in_files=in_files,
@@ -7264,7 +7304,7 @@ def r75p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -7276,8 +7316,8 @@ def r75p(
     R75p: Days with RR > 75th percentile of daily amounts (moderate wet days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -7430,13 +7470,14 @@ def r75p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.R75P,
         in_files=in_files,
@@ -7480,7 +7521,7 @@ def r75ptot(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -7492,8 +7533,8 @@ def r75ptot(
     R75pTOT: Precipitation fraction due to moderate wet days (> 75th percentile).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -7646,13 +7687,14 @@ def r75ptot(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.R75PTOT,
         in_files=in_files,
@@ -7696,7 +7738,7 @@ def r95p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -7708,8 +7750,8 @@ def r95p(
     R95p: Days with RR > 95th percentile of daily amounts (very wet days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -7862,13 +7904,14 @@ def r95p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.R95P,
         in_files=in_files,
@@ -7912,7 +7955,7 @@ def r95ptot(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -7924,8 +7967,8 @@ def r95ptot(
     R95pTOT: Precipitation fraction due to very wet days (> 95th percentile).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -8078,13 +8121,14 @@ def r95ptot(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.R95PTOT,
         in_files=in_files,
@@ -8128,7 +8172,7 @@ def r99p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -8140,8 +8184,8 @@ def r99p(
     R99p: Days with RR > 99th percentile of daily amounts (extremely wet days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -8294,13 +8338,14 @@ def r99p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.R99P,
         in_files=in_files,
@@ -8344,7 +8389,7 @@ def r99ptot(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -8356,8 +8401,8 @@ def r99ptot(
     R99pTOT: Precipitation fraction due to extremely wet days (> 99th percentile).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -8510,13 +8555,14 @@ def r99ptot(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.R99PTOT,
         in_files=in_files,
@@ -8556,7 +8602,7 @@ def sd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -8568,8 +8614,8 @@ def sd(
     SD: Mean of daily snow depth.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -8696,13 +8742,14 @@ def sd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.SD,
         in_files=in_files,
@@ -8738,7 +8785,7 @@ def sd1(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -8750,8 +8797,8 @@ def sd1(
     SD1: Snow days (SD >= 1 cm).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -8878,13 +8925,14 @@ def sd1(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.SD1,
         in_files=in_files,
@@ -8923,7 +8971,7 @@ def sd5cm(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -8935,8 +8983,8 @@ def sd5cm(
     SD5cm: Number of days with snow depth >= 5 cm.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -9063,13 +9111,14 @@ def sd5cm(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.SD5CM,
         in_files=in_files,
@@ -9108,7 +9157,7 @@ def sd50cm(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -9120,8 +9169,8 @@ def sd50cm(
     SD50cm: Number of days with snow depth >= 50 cm.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -9248,13 +9297,14 @@ def sd50cm(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.SD50CM,
         in_files=in_files,
@@ -9297,7 +9347,7 @@ def cd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -9309,7 +9359,7 @@ def cd(
     CD: Days with TG < 25th percentile of daily mean temperature and RR < 25th percentile of wet-day precipitation (RR >= 1 mm) (cold/dry days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
+
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. ``CD`` counts the days when the temperature and the precipitation
@@ -9320,7 +9370,7 @@ def cd(
        not interchangeable: with the names in the other order, the temperature is
        compared with a precipitation threshold, which fails on the units.
 
-    
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -9473,13 +9523,14 @@ def cd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.CD,
         in_files=in_files,
@@ -9504,18 +9555,18 @@ def cd(
         aggregation_frequency=aggregation_frequency,
         aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=[
-        build_threshold(
-            query="< 25 doy_per",
-            doy_window_width=5,
-            only_leap_years=only_leap_years,
-            interpolation=interpolation,
-            reference_period=base_period_time_range,
-        ),
-        build_threshold(
-            query="< 25 period_per",
-            threshold_min_value="1 millimeter / day",
-        )
-    ],
+            build_threshold(
+                query="< 25 doy_per",
+                doy_window_width=5,
+                only_leap_years=only_leap_years,
+                interpolation=interpolation,
+                reference_period=base_period_time_range,
+            ),
+            build_threshold(
+                query="< 25 period_per",
+                threshold_min_value="1 millimeter / day",
+            ),
+        ],
         out_unit="day",
     )
 
@@ -9536,7 +9587,7 @@ def cw(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -9548,7 +9599,7 @@ def cw(
     CW: Days with TG < 25th percentile of daily mean temperature and RR > 75th percentile of wet-day precipitation (RR >= 1 mm) (cold/wet days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
+
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. ``CW`` counts the days when the temperature and the precipitation
@@ -9559,7 +9610,7 @@ def cw(
        not interchangeable: with the names in the other order, the temperature is
        compared with a precipitation threshold, which fails on the units.
 
-    
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -9712,13 +9763,14 @@ def cw(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.CW,
         in_files=in_files,
@@ -9743,18 +9795,18 @@ def cw(
         aggregation_frequency=aggregation_frequency,
         aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=[
-        build_threshold(
-            query="< 25 doy_per",
-            doy_window_width=5,
-            only_leap_years=only_leap_years,
-            interpolation=interpolation,
-            reference_period=base_period_time_range,
-        ),
-        build_threshold(
-            query="> 75 period_per",
-            threshold_min_value="1 millimeter / day",
-        )
-    ],
+            build_threshold(
+                query="< 25 doy_per",
+                doy_window_width=5,
+                only_leap_years=only_leap_years,
+                interpolation=interpolation,
+                reference_period=base_period_time_range,
+            ),
+            build_threshold(
+                query="> 75 period_per",
+                threshold_min_value="1 millimeter / day",
+            ),
+        ],
         out_unit="day",
     )
 
@@ -9775,7 +9827,7 @@ def wd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -9787,7 +9839,7 @@ def wd(
     WD: Days with TG > 75th percentile of daily mean temperature and RR < 25th percentile of wet-day precipitation (RR >= 1 mm) (warm/dry days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
+
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. ``WD`` counts the days when the temperature and the precipitation
@@ -9798,7 +9850,7 @@ def wd(
        not interchangeable: with the names in the other order, the temperature is
        compared with a precipitation threshold, which fails on the units.
 
-    
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -9951,13 +10003,14 @@ def wd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.WD,
         in_files=in_files,
@@ -9982,18 +10035,18 @@ def wd(
         aggregation_frequency=aggregation_frequency,
         aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=[
-        build_threshold(
-            query="> 75 doy_per",
-            doy_window_width=5,
-            only_leap_years=only_leap_years,
-            interpolation=interpolation,
-            reference_period=base_period_time_range,
-        ),
-        build_threshold(
-            query="< 25 period_per",
-            threshold_min_value="1 millimeter / day",
-        )
-    ],
+            build_threshold(
+                query="> 75 doy_per",
+                doy_window_width=5,
+                only_leap_years=only_leap_years,
+                interpolation=interpolation,
+                reference_period=base_period_time_range,
+            ),
+            build_threshold(
+                query="< 25 period_per",
+                threshold_min_value="1 millimeter / day",
+            ),
+        ],
         out_unit="day",
     )
 
@@ -10014,7 +10067,7 @@ def ww(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -10026,7 +10079,7 @@ def ww(
     WW: Days with TG > 75th percentile of daily mean temperature and RR > 75th percentile of wet-day precipitation (RR >= 1 mm) (warm/wet days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
+
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. ``WW`` counts the days when the temperature and the precipitation
@@ -10037,7 +10090,7 @@ def ww(
        not interchangeable: with the names in the other order, the temperature is
        compared with a precipitation threshold, which fails on the units.
 
-    
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -10190,13 +10243,14 @@ def ww(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.WW,
         in_files=in_files,
@@ -10221,18 +10275,18 @@ def ww(
         aggregation_frequency=aggregation_frequency,
         aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=[
-        build_threshold(
-            query="> 75 doy_per",
-            doy_window_width=5,
-            only_leap_years=only_leap_years,
-            interpolation=interpolation,
-            reference_period=base_period_time_range,
-        ),
-        build_threshold(
-            query="> 75 period_per",
-            threshold_min_value="1 millimeter / day",
-        )
-    ],
+            build_threshold(
+                query="> 75 doy_per",
+                doy_window_width=5,
+                only_leap_years=only_leap_years,
+                interpolation=interpolation,
+                reference_period=base_period_time_range,
+            ),
+            build_threshold(
+                query="> 75 period_per",
+                threshold_min_value="1 millimeter / day",
+            ),
+        ],
         out_unit="day",
     )
 
@@ -10249,7 +10303,7 @@ def fxx(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -10261,8 +10315,8 @@ def fxx(
     FXx: Maximum value of daily maximum wind gust.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -10389,13 +10443,14 @@ def fxx(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.FXX,
         in_files=in_files,
@@ -10431,7 +10486,7 @@ def fg6bft(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -10443,8 +10498,8 @@ def fg6bft(
     FG6Bft: Days with daily averaged wind ≥ 6 Bft (10.8 m s-1).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -10571,13 +10626,14 @@ def fg6bft(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.FG6BFT,
         in_files=in_files,
@@ -10616,7 +10672,7 @@ def fgcalm(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -10628,8 +10684,8 @@ def fgcalm(
     FGcalm: Calm days, days with daily averaged wind <= 2 m s-1.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -10756,13 +10812,14 @@ def fgcalm(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.FGCALM,
         in_files=in_files,
@@ -10801,7 +10858,7 @@ def fg(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -10813,8 +10870,8 @@ def fg(
     FG: Mean of daily mean wind strength.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -10941,13 +10998,14 @@ def fg(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.FG,
         in_files=in_files,
@@ -10983,7 +11041,7 @@ def ddnorth(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -10995,8 +11053,8 @@ def ddnorth(
     DDnorth: Days with northerly winds (DD > 315° or DD ≤ 45°).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -11123,13 +11181,14 @@ def ddnorth(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.DDNORTH,
         in_files=in_files,
@@ -11168,7 +11227,7 @@ def ddeast(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -11180,8 +11239,8 @@ def ddeast(
     DDeast: Days with easterly winds (45° < DD <= 135°).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -11308,13 +11367,14 @@ def ddeast(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.DDEAST,
         in_files=in_files,
@@ -11353,7 +11413,7 @@ def ddsouth(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -11365,8 +11425,8 @@ def ddsouth(
     DDsouth: Days with southerly winds (135° < DD <= 225°).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -11493,13 +11553,14 @@ def ddsouth(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.DDSOUTH,
         in_files=in_files,
@@ -11538,7 +11599,7 @@ def ddwest(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -11550,8 +11611,8 @@ def ddwest(
     DDwest: Days with westerly winds (225° < DD <= 315°).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -11678,13 +11739,14 @@ def ddwest(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.DDWEST,
         in_files=in_files,
@@ -11723,7 +11785,7 @@ def gsl(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -11735,8 +11797,8 @@ def gsl(
     GSL: Growing season length.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -11863,13 +11925,14 @@ def gsl(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.GSL,
         in_files=in_files,
@@ -11906,7 +11969,7 @@ def spi6(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -11918,8 +11981,8 @@ def spi6(
     SPI6: 6-Month Standardized Precipitation Index.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -12062,13 +12125,14 @@ def spi6(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.SPI6,
         in_files=in_files,
@@ -12106,7 +12170,7 @@ def spi3(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -12118,8 +12182,8 @@ def spi3(
     SPI3: 3-Month Standardized Precipitation Index.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -12262,13 +12326,14 @@ def spi3(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.SPI3,
         in_files=in_files,
@@ -12305,7 +12370,7 @@ def pp(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -12317,8 +12382,8 @@ def pp(
     PP: Mean of daily sea level pressure (hPa).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -12445,13 +12510,14 @@ def pp(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.PP,
         in_files=in_files,
@@ -12487,7 +12553,7 @@ def ss(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -12499,8 +12565,8 @@ def ss(
     SS: Sunshine duration (hours).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -12627,13 +12693,14 @@ def ss(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.SS,
         in_files=in_files,
@@ -12669,7 +12736,7 @@ def rh(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -12681,8 +12748,8 @@ def rh(
     RH: Mean of daily relative humidity (%).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -12809,13 +12876,14 @@ def rh(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.RH,
         in_files=in_files,
@@ -12851,7 +12919,7 @@ def hi(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -12863,8 +12931,8 @@ def hi(
     HI: Huglin Index (degree_Celsius day): sum from 1 April to 30 September of ((TG - 10) + (TX - 10)) / 2 * K, K being the daylength coefficient of the latitude (1.00 up to 40 N, 1.02 up to 42 N, 1.03 up to 44 N, 1.04 up to 46 N, 1.05 up to 48 N and 1.06 up to 50 N; each band includes its upper boundary). The index is defined for the northern hemisphere only: the result is missing at latitudes below 0 (southern hemisphere) and above 50 degrees north.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -12991,13 +13059,14 @@ def hi(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.HI,
         in_files=in_files,
@@ -13033,7 +13102,7 @@ def bedd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
+    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
@@ -13045,8 +13114,8 @@ def bedd(
     BEDD: Biologically Effective Degree Days (degree_Celsius day): sum from 1 April to 30 September of min(max((TX + TN) / 2 - 10, 0), 9).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-    
-    
+
+
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -13173,13 +13242,14 @@ def bedd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-    
+
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
+
     return icclim.index(
         index_name=EcadIndexRegistry.BEDD,
         in_files=in_files,

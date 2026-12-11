@@ -31,8 +31,8 @@ from icclim._core.subdaily_aggregation import (
     is_daily_target,
     is_subdaily_data,
     source_step,
-    validate_min_valid_fraction,
     validate_aggregation_method,
+    validate_min_valid_fraction,
 )
 from icclim.exception import InvalidIcclimArgumentError
 from icclim.frequency import Frequency, FrequencyRegistry
@@ -406,7 +406,7 @@ def build_climate_var(
     )
 
 
-def _resolve_aggregation_plan(  # noqa: PLR0913
+def _resolve_aggregation_plan(
     data: DataArray,
     standard_var: StandardVariable | None,
     variable_name: str,
