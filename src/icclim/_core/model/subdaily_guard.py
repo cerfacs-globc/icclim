@@ -92,9 +92,10 @@ def check_subdaily_input_supported(
     if not is_subdaily_frequency(source_freq):
         return
     name = standard_index.short_name  # type: ignore[union-attr]
+    step = source_freq if source_freq[0].isdigit() else f"1{source_freq}"
     msg = (
         f"[icclim] {name} is defined on daily values and does not support sub-daily"
-        f" input yet (detected time step: '{source_freq}'). Aggregate the data to daily"
+        f" input yet (detected time step: '{step}'). Aggregate the data to daily"
         " first, for example with `da.resample(time='1D').mean()` (or `.max()`,"
         " `.min()` or `.sum()`, as appropriate for the variable), and compute"
         f" {name} on the daily data."

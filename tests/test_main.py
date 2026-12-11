@@ -2811,8 +2811,13 @@ class TestIntegration:
             "2042-01-01 00:00:00"
         )
 
+    # TODO (#407): when the aggregation of sub-daily input to daily exists, this test
+    # becomes the equality-after-aggregation test (sub-daily result == daily result).
+    # The previous version of this test (#685) compared the sub-daily and daily results
+    # on data that are constant within each day and with ``doy_window_width=1``, so it
+    # passed by construction and did not show equality on real sub-daily data.
     @pytest.mark.parametrize("subdaily_freq", ["1h", "3h", "6h"])
-    def test_tx90p__subdaily_input_matches_daily_result(
+    def test_tx90p__subdaily_input_raises_a_clear_error(
         self, subdaily_freq: str
     ) -> None:
         daily = stub_tas(tas_value=27 + K2C).isel(time=slice(0, 365 * 3))
@@ -2822,32 +2827,26 @@ class TestIntegration:
             periods=steps_per_day * daily.sizes["time"],
             freq=subdaily_freq,
         )
-        subdaily_values = np.repeat(daily.values, steps_per_day, axis=0)
         subdaily = xr.DataArray(
-            subdaily_values,
+            np.repeat(daily.values, steps_per_day, axis=0),
             coords={"time": subdaily_time, "lat": daily.lat, "lon": daily.lon},
             dims=daily.dims,
             attrs=daily.attrs,
             name=daily.name,
         )
 
-        daily_res = icclim.index(
-            index_name="tx90p",
-            in_files=daily,
-            doy_window_width=1,
-            time_range=("2042-01-01", "2044-12-31"),
-            base_period_time_range=("2042-01-01", "2043-12-31"),
-            out_file=self.OUTPUT_FILE,
-            slice_mode="month",
-        )
-        subdaily_res = icclim.index(
-            index_name="tx90p",
-            in_files=subdaily,
-            doy_window_width=1,
-            time_range=("2042-01-01", "2044-12-31"),
-            base_period_time_range=("2042-01-01", "2043-12-31"),
-            out_file=self.OUTPUT_FILE,
-            slice_mode="month",
-        )
+        with pytest.raises(
+            InvalidIcclimArgumentError, match="Aggregate the data to daily first"
+        ) as err:
+            icclim.index(
+                index_name="tx90p",
+                in_files=subdaily,
+                doy_window_width=1,
+                time_range=("2042-01-01", "2044-12-31"),
+                base_period_time_range=("2042-01-01", "2043-12-31"),
+                out_file=self.OUTPUT_FILE,
+                slice_mode="month",
+            )
 
-        np.testing.assert_allclose(subdaily_res.TX90p.values, daily_res.TX90p.values)
+        assert "TX90p" in err.value.args[0]
+        assert f"'{subdaily_freq}'" in err.value.args[0]
