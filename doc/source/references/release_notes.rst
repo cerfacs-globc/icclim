@@ -6,6 +6,21 @@
 Unreleased
 **********
 
+-  [Behaviour change] Sub-daily input to the indices that are defined on daily values now
+   raises an ``InvalidIcclimArgumentError`` instead of silently returning step-based
+   numbers (issue #407). First affected version: not measured.
+
+   -  The error names the index and the detected time step, and asks to aggregate the data
+      to daily first (for example with ``da.resample(time="1D").mean()``, ``.max()``,
+      ``.min()`` or ``.sum()``, as appropriate for the variable). It is a temporary guard:
+      each index will later adapt to the source frequency.
+   -  Measured on a daily series repeated 8 times as 3-hourly, these indices gave different
+      numbers from the daily input: TG90p, TN90p, TX90p, TG10p, TN10p, TX10p, WSDI, CSDI,
+      CD, CW, WD, WW, RX5day, PRCPTOT, HI, BEDD, vDTR, the DCSC TX10, TX90, TN10 and TN90,
+      and GSL failed with "More than 1 instance of date ...".
+   -  Daily input is unchanged for every ECA&D and DCSC index (values identical to the
+      previous version), and so is sub-daily input to the other indices.
+
 -  [Fix] Sub-daily input on a cftime time axis (the ``noleap``, ``360_day``, ``all_leap``
    and ``julian`` calendars, or the standard calendar read with ``use_cftime=True``) no
    longer fails with ``ValueError: [icclim] Unable to infer frequency`` (issue #407).

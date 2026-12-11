@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from icclim._core.model.logical_link import LogicalLink
     from icclim._core.model.netcdf_version import NetcdfVersion
     from icclim._core.model.quantile_interpolation import QuantileInterpolation
+    from icclim._core.model.standard_index import StandardIndex
     from icclim.frequency import Frequency
 
 
@@ -425,6 +426,9 @@ class IndexConfig:
         Emit available diagnostics about an irregular time coordinate or an
         already-eager completeness mask. Lazy inputs are not evaluated solely
         to emit a warning.
+    standard_index : StandardIndex | None
+        The standard index (ECA&D or DCSC) being computed, None for a generic
+        indicator.
     """
 
     frequency: Frequency
@@ -454,3 +458,4 @@ class IndexConfig:
     )
     allow_partial_final_period: bool = False
     warn_on_missing_periods: bool = False
+    standard_index: StandardIndex | None = None

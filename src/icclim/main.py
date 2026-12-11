@@ -1440,6 +1440,7 @@ def _build_standard_index_config(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         warn_on_missing_periods=warn_on_missing_periods,
+        standard_index=standard_index,
     )
 
 
@@ -1640,6 +1641,7 @@ def _assemble_index_config(
     allow_missing_periods: bool | None,
     allow_partial_final_period: bool,
     warn_on_missing_periods: bool,
+    standard_index: StandardIndex | None = None,
 ) -> IndexConfig:
     return IndexConfig(
         save_thresholds=save_thresholds,
@@ -1675,6 +1677,7 @@ def _assemble_index_config(
         ),
         allow_partial_final_period=allow_partial_final_period,
         warn_on_missing_periods=warn_on_missing_periods,
+        standard_index=standard_index,
     )
 
 

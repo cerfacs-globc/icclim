@@ -26,6 +26,7 @@ from icclim._core.constants import (
 from icclim._core.generic.functions import check_freq
 from icclim._core.generic.generic_templates import INDICATORS_TEMPLATES_EN
 from icclim._core.model.indicator import Indicator
+from icclim._core.model.subdaily_guard import check_subdaily_input_supported
 from icclim.exception import InvalidIcclimArgumentError
 from icclim.frequency import canonicalize_frequency
 
@@ -42,6 +43,7 @@ if TYPE_CHECKING:
         IndexConfig,
         WmoAggregationKind,
     )
+    from icclim._core.model.standard_index import StandardIndex
     from icclim._core.model.threshold import Threshold
     from icclim.frequency import Frequency
 
@@ -227,6 +229,7 @@ class GenericIndicator(Indicator):
         output_unit: str | None,
         coef: float | None,
         sampling_method: str,
+        standard_index: StandardIndex | None = None,
     ) -> list[ClimateVariable]:
         """
         Preprocesses the climate variables before computing the indicator.
@@ -250,6 +253,9 @@ class GenericIndicator(Indicator):
         sampling_method : str
             The sampling method used for some specific indicators.
             See `difference_of_means` for example.
+        standard_index : StandardIndex | None
+            The standard index being computed, used to reject sub-daily input for
+            the indices that do not support it yet.
 
         Returns
         -------
@@ -270,7 +276,7 @@ class GenericIndicator(Indicator):
                 )
         if output_frequency.seasonal_bounds:
             _apply_seasonal_mask(climate_vars, output_frequency.seasonal_bounds)
-        _check_data(climate_vars, src_freq.pandas_freq)
+        _check_data(climate_vars, src_freq.pandas_freq, standard_index)
         _check_cf(climate_vars)
         self._format_template(jinja_scope=jinja_scope)
         return climate_vars
@@ -523,6 +529,7 @@ class GenericIndicator(Indicator):
             output_unit=config.out_unit,
             coef=config.coef,
             sampling_method=config.sampling_method,
+            standard_index=config.standard_index,
         )
         result = self.process(
             climate_vars=climate_vars,
@@ -1072,9 +1079,14 @@ def _check_cf(climate_vars: list[ClimateVariable]) -> None:
             cfcheck_from_name(str(da.name), da.studied_data)
 
 
-def _check_data(climate_vars: list, src_freq: str) -> None:
+def _check_data(
+    climate_vars: list,
+    src_freq: str,
+    standard_index: StandardIndex | None = None,
+) -> None:
     if src_freq is None:
         return
+    check_subdaily_input_supported(standard_index, src_freq)
     expected_freq = canonicalize_frequency(src_freq)
     for climate_var in climate_vars:
         da = climate_var.studied_data
