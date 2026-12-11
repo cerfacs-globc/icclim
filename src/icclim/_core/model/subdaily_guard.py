@@ -3,9 +3,14 @@ Temporary guard for the indices that cannot handle sub-daily input yet (#407).
 
 The indices listed here are defined on daily values. Fed with a sub-daily series they
 do not fail: they silently return numbers based on time steps instead of days. Until
-each of them adapts to the source frequency (by aggregating to daily first, with an
-aggregation chosen by the variable, or by a clear error where that is not sound),
+each of them adapts to the source frequency (by reducing the data to daily values with
+an aggregation chosen by the variable, or by a clear error where that is not sound),
 ``check_subdaily_input_supported`` raises a clear error.
+
+The indices whose input variables are all temperature variables (tas, tasmax, tasmin)
+are not listed any more: their sub-daily input is reduced to daily values when the
+variables are built (see ``icclim._core.subdaily_aggregation``), so that the check
+below never sees a sub-daily frequency for them.
 
 To lift the guard for an index, delete its line below.
 """
@@ -24,38 +29,23 @@ if TYPE_CHECKING:
 # makes the index daily by definition. Every index listed here was measured to give a
 # different result on sub-daily input (#407 audit). For the percentile indices (R75p,
 # R95p, R99p, their TOT variants, PQ90, PQ99, R99, PFL90) the percentile of a raw
-# sub-daily series is computed over the steps, not over the daily values.
+# sub-daily series is computed over the steps, not over the daily values. CD, CW, WD
+# and WW also use the precipitation, which is not reduced to daily values yet.
 NOT_YET_SUBDAILY_CAPABLE_ECAD: dict[str, str] = {
-    "TG90p": "Days when Tmean > 90th percentile.",
-    "TN90p": "Days when Tmin > 90th percentile.",
-    "TX90p": "Days when Tmax > 90th daily percentile.",
-    "TG10p": "Days when Tmean < 10th percentile.",
-    "TN10p": "Days when Tmin < 10th percentile.",
-    "TX10p": "Days when Tmax < 10th percentile.",
-    "WSDI": "Warm-spell duration index (days).",
-    "CSDI": "Cold-spell duration index (days).",
     "CD": "Days with TG < 25th percentile of daily mean temperature and RR < 25th percentile of wet-day precipitation (RR >= 1 mm) (cold/dry days).",
     "CW": "Days with TG < 25th percentile of daily mean temperature and RR > 75th percentile of wet-day precipitation (RR >= 1 mm) (cold/wet days).",
     "WD": "Days with TG > 75th percentile of daily mean temperature and RR < 25th percentile of wet-day precipitation (RR >= 1 mm) (warm/dry days).",
     "WW": "Days with TG > 75th percentile of daily mean temperature and RR > 75th percentile of wet-day precipitation (RR >= 1 mm) (warm/wet days).",
     "RX5day": "Maximum 5-day total precipitation.",
     "PRCPTOT": "Total precipitation during Wet Days.",
-    "HI": "Huglin Index: sum from 1 April to 30 September of ((TG - 10) + (TX - 10)) / 2 * K (daily TG and TX).",
-    "BEDD": "Biologically Effective Degree Days: sum from 1 April to 30 September of min(max((TX + TN) / 2 - 10, 0), 9).",
     "R75p": "Days with RR > 75th percentile of daily amounts (moderate wet days).",
     "R95p": "Days with RR > 95th percentile of daily amounts (very wet days).",
     "R99p": "Days with RR > 99th percentile of daily amounts (extremely wet days).",
     "R75pTOT": "Precipitation fraction due to moderate wet days (> 75th percentile).",
     "R95pTOT": "Precipitation fraction due to very wet days (> 95th percentile).",
     "R99pTOT": "Precipitation fraction due to extremely wet days (> 99th percentile).",
-    "vDTR": "Mean day-to-day variation in Diurnal Temperature Range.",
-    "GSL": "Growing season length (6 consecutive days, no sub-daily input in xclim).",
 }
 NOT_YET_SUBDAILY_CAPABLE_DCSC: dict[str, str] = {
-    "TX10": "Extrême froid de la température maximale journalière (10e centile de la température maximale).",
-    "TX90": "Extrême chaud de la température maximale journalière (90e centile de la température maximale).",
-    "TN10": "Extrême froid de la température minimale  journalière (10e centile de la température minimale).",
-    "TN90": "Extrême chaud de la température minimale journalière (90e centile de la température minimale).",
     "PQ90": "Précipitation quotidienne intense (90e centile des précipitations).",
     "PQ99": "Précipitation quotidienne extrême (99e centile des précipitations).",
     "R99": "Nombre de jours de précipitations extrêmes.",
@@ -110,6 +100,8 @@ def check_subdaily_input_supported(
         f" input yet (detected time step: '{step}'). Aggregate the data to daily"
         " first, for example with `da.resample(time='1D').mean()` (or `.max()`,"
         " `.min()` or `.sum()`, as appropriate for the variable), and compute"
-        f" {name} on the daily data."
+        f" {name} on the daily data. (icclim reduces sub-daily temperature variables"
+        " to daily values itself, but it does not do it yet for the other variables"
+        " of this index.)"
     )
     raise InvalidIcclimArgumentError(msg)

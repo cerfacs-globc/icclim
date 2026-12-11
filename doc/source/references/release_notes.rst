@@ -6,6 +6,35 @@
 Unreleased
 **********
 
+-  [Enhancement] Sub-daily input (a time step finer than one day, such as hourly or
+   3-hourly data) to the ECA&D and DCSC indices that are computed from temperature
+   variables only now gives the same result as the daily input (issue #407). First
+   affected version: not measured.
+
+   -  The ``tas``, ``tasmax`` and ``tasmin`` variables are reduced to one value per UTC
+      calendar day before anything else is computed: the mean of the steps, the maximum
+      of the steps and the minimum of the steps. A new ``daily_aggregation`` field of
+      ``StandardVariable`` defines it. The percentile thresholds and the base period are
+      computed from the daily values, per day of year as for daily input. The reduction is
+      lazy and works on dask arrays.
+   -  The daily mean temperature of ``tas`` is the mean of the steps, which differs from
+      the ECA&D ATBD where it is ``(TX + TN) / 2``. Sub-daily ``tasmax`` and ``tasmin``
+      are interpreted as the maximum and the minimum within each time step.
+   -  A day with a missing time step is missing by default. The new
+      ``subdaily_min_valid_fraction`` parameter (default 1) sets the minimum fraction of
+      valid steps of a day.
+   -  The generic indices on sub-daily input to a temperature variable need the new
+      ``daily_aggregation`` argument (``"max"``, ``"min"``, ``"mean"``, ``"sum"``, or
+      ``"none"`` to keep the time steps), otherwise they raise an
+      ``InvalidIcclimArgumentError``.
+   -  TG90p, TN90p, TX90p, TG10p, TN10p, TX10p, WSDI, CSDI, HI, BEDD, vDTR, GSL and the DCSC
+      TX10, TX90, TN10 and TN90 are no longer guarded against sub-daily input. The other
+      temperature indices (TG, TN, TX, SU, FD, ...) used to count or average the time
+      steps and now use the daily values. The 16 indices that use precipitation (CD, CW, WD,
+      WW, RX5day, PRCPTOT, R75p, R95p, R99p, R75pTOT, R95pTOT, R99pTOT, and the DCSC PQ90,
+      PQ99, R99 and PFL90) still raise the error. Daily input is unchanged.
+   -  See :ref:`sub_daily_input`.
+
 -  [Behaviour change] Sub-daily input to the indices that are defined on daily values now
    raises an ``InvalidIcclimArgumentError`` instead of silently returning step-based
    numbers (issue #407). First affected version: not measured.

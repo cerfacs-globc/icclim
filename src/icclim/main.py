@@ -438,6 +438,9 @@ def index(
     allow_partial_final_period: bool = False,
     *,
     split_runs_at_period_boundary: bool = False,
+    subdaily_aggregation: str | None = None,
+    subdaily_target_frequency: str | None = "1D",
+    subdaily_min_valid_fraction: float = 1.0,
     # deprecated params are kwargs only
     window_width: int | None = None,
     save_percentile: bool | None = None,
@@ -531,6 +534,29 @@ def index(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_target_frequency: str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"1D"`` (default): one
+        value per UTC calendar day, which is what the ECA&D and DCSC indices are defined
+        on; a warning tells that the input was aggregated. ``"native"``: keep the time
+        step (the behaviour before icclim 7.6; an index that is not sub-daily capable
+        then still raises). A generic index also accepts another fixed frequency that
+        is a multiple of the time step, such as ``"6h"``; it then needs
+        ``subdaily_aggregation`` for a variable that has no standard aggregation.
+        See :ref:`sub_daily_input`.
+    subdaily_aggregation: str | None
+        ``optional`` Only for sub-daily input. How the steps of a period are reduced:
+        ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. By default the aggregation of the
+        standard variable (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``:
+        ``"mean"``). A standard index only accepts its own aggregation. A generic index
+        on a variable with no standard aggregation is left unchanged unless this is
+        given.
+    subdaily_min_valid_fraction: float
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap: bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -767,6 +793,9 @@ def index(
             callback=callback,
             base_period_time_range=base_period_time_range,
             bootstrap=bootstrap,
+            subdaily_aggregation=subdaily_aggregation,
+            subdaily_target_frequency=subdaily_target_frequency,
+            subdaily_min_valid_fraction=subdaily_min_valid_fraction,
             only_leap_years=only_leap_years,
             ignore_feb29th=ignore_Feb29th,
             interpolation=interpolation,
@@ -797,6 +826,9 @@ def index(
             threshold=threshold,
             base_period_time_range=base_period_time_range,
             bootstrap=bootstrap,
+            subdaily_aggregation=subdaily_aggregation,
+            subdaily_target_frequency=subdaily_target_frequency,
+            subdaily_min_valid_fraction=subdaily_min_valid_fraction,
             doy_window_width=doy_window_width,
             only_leap_years=only_leap_years,
             ignore_feb29th=ignore_Feb29th,
@@ -993,6 +1025,9 @@ def _build_index_provenance_user_parameters(
     threshold: str | Threshold | Sequence[str | Threshold] | None,
     base_period_time_range: Sequence[dt.datetime] | Sequence[str] | None,
     bootstrap: bool | None,
+    subdaily_aggregation: str | None,
+    subdaily_target_frequency: str | None,
+    subdaily_min_valid_fraction: float,
     doy_window_width: int,
     only_leap_years: bool,
     ignore_feb29th: bool,
@@ -1026,6 +1061,9 @@ def _build_index_provenance_user_parameters(
         "threshold": _serialize_provenance_value(threshold),
         "base_period_time_range": _serialize_provenance_value(base_period_time_range),
         "bootstrap": bootstrap,
+        "subdaily_aggregation": subdaily_aggregation,
+        "subdaily_target_frequency": subdaily_target_frequency,
+        "subdaily_min_valid_fraction": subdaily_min_valid_fraction,
         "doy_window_width": doy_window_width,
         "only_leap_years": only_leap_years,
         "ignore_feb29th": ignore_feb29th,
@@ -1076,6 +1114,9 @@ def _build_config_from_request(
     callback: Callable[[int], None],
     base_period_time_range: Sequence[dt.datetime] | Sequence[str] | None,
     bootstrap: bool | None,
+    subdaily_aggregation: str | None,
+    subdaily_target_frequency: str | None,
+    subdaily_min_valid_fraction: float,
     only_leap_years: bool,
     ignore_feb29th: bool,
     interpolation: str | QuantileInterpolation,
@@ -1105,6 +1146,9 @@ def _build_config_from_request(
         callback=callback,
         base_period_time_range=base_period_time_range,
         bootstrap=bootstrap,
+        subdaily_aggregation=subdaily_aggregation,
+        subdaily_target_frequency=subdaily_target_frequency,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         doy_window_width=normalized_request.doy_window_width,
         only_leap_years=only_leap_years,
         ignore_feb29th=ignore_feb29th,
@@ -1137,6 +1181,9 @@ def _build_config(
     callback: Callable[[int], None],
     base_period_time_range: Sequence[dt.datetime] | Sequence[str] | None,
     bootstrap: bool | None,
+    subdaily_aggregation: str | None,
+    subdaily_target_frequency: str | None,
+    subdaily_min_valid_fraction: float,
     doy_window_width: int,
     only_leap_years: bool,
     ignore_feb29th: bool,
@@ -1168,6 +1215,9 @@ def _build_config(
             callback=callback,
             base_period_time_range=base_period_time_range,
             bootstrap=bootstrap,
+            subdaily_aggregation=subdaily_aggregation,
+            subdaily_target_frequency=subdaily_target_frequency,
+            subdaily_min_valid_fraction=subdaily_min_valid_fraction,
             doy_window_width=doy_window_width,
             only_leap_years=only_leap_years,
             ignore_feb29th=ignore_feb29th,
@@ -1197,6 +1247,9 @@ def _build_config(
             callback=callback,
             base_period_time_range=base_period_time_range,
             bootstrap=bootstrap,
+            subdaily_aggregation=subdaily_aggregation,
+            subdaily_target_frequency=subdaily_target_frequency,
+            subdaily_min_valid_fraction=subdaily_min_valid_fraction,
             doy_window_width=doy_window_width,
             only_leap_years=only_leap_years,
             ignore_feb29th=ignore_feb29th,
@@ -1280,6 +1333,9 @@ def _build_legacy_user_index_config(
     callback: Callable[[int], None],
     base_period_time_range: Sequence[dt.datetime] | Sequence[str] | None,
     bootstrap: bool | None,
+    subdaily_aggregation: str | None,
+    subdaily_target_frequency: str | None,
+    subdaily_min_valid_fraction: float,
     doy_window_width: int,
     only_leap_years: bool,
     ignore_feb29th: bool,
@@ -1319,6 +1375,9 @@ def _build_legacy_user_index_config(
         time_range=time_range,
         reference_period=legacy_user_index_config.reference_period,
         bootstrap=bootstrap,
+        subdaily_aggregation=subdaily_aggregation,
+        subdaily_target_frequency=subdaily_target_frequency,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         index_name=index_name or "user_index",
     )
     return _assemble_index_config(
@@ -1361,6 +1420,9 @@ def _build_standard_index_config(
     callback: Callable[[int], None],
     base_period_time_range: Sequence[dt.datetime] | Sequence[str] | None,
     bootstrap: bool | None,
+    subdaily_aggregation: str | None,
+    subdaily_target_frequency: str | None,
+    subdaily_min_valid_fraction: float,
     doy_window_width: int,
     only_leap_years: bool,
     ignore_feb29th: bool,
@@ -1411,6 +1473,9 @@ def _build_standard_index_config(
         time_range=time_range,
         reference_period=reference_period,
         bootstrap=bootstrap,
+        subdaily_aggregation=subdaily_aggregation,
+        subdaily_target_frequency=subdaily_target_frequency,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         index_name=indicator_name,
     )
     return _assemble_index_config(
@@ -1588,6 +1653,9 @@ def _build_index_climate_variables(
     time_range: Sequence[dt.datetime | str] | None,
     reference_period: Sequence[str] | None,
     bootstrap: bool | None,
+    subdaily_aggregation: str | None,
+    subdaily_target_frequency: str | None,
+    subdaily_min_valid_fraction: float,
     index_name: str | None = None,
 ) -> tuple[list[ClimateVariable], bool]:
     climate_vars_dict = build_input_dict(
@@ -1609,8 +1677,39 @@ def _build_index_climate_variables(
         standard_index=standard_index,
         is_compared_to_reference=is_compared_to_reference,
         bootstrap=bootstrap,
+        subdaily_aggregation=subdaily_aggregation,
+        subdaily_target_frequency=subdaily_target_frequency,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
+    _warn_about_subdaily_aggregation(climate_variables, standard_index)
     return climate_variables, is_compared_to_reference
+
+
+def _warn_about_subdaily_aggregation(
+    climate_variables: list[ClimateVariable], standard_index: StandardIndex | None
+) -> None:
+    """Warn once per call that sub-daily input was aggregated."""
+    plans = [
+        cv.subdaily_aggregation
+        for cv in climate_variables
+        if cv.subdaily_aggregation is not None and not cv.is_reference
+    ]
+    if not plans:
+        return
+    kind = "standard" if standard_index is not None else "generic"
+    keep = (
+        "subdaily_target_frequency='native' keeps the time steps"
+        if kind == "generic"
+        else "subdaily_target_frequency='native' keeps the time steps (an index that"
+        " does not support sub-daily input yet then raises an error)"
+    )
+    message = (
+        "Sub-daily input was aggregated before computing the index: "
+        + "; ".join(p.describe() for p in plans)
+        + f". {keep}; subdaily_aggregation, subdaily_target_frequency and"
+        " subdaily_min_valid_fraction change the aggregation."
+    )
+    warn(message, UserWarning, stacklevel=2)
 
 
 def _assemble_index_config(
@@ -2011,13 +2110,23 @@ def _build_history(
     current_time = dt.datetime.now(tz=dt.UTC).strftime(
         "%Y-%m-%d %H:%M:%S",
     )
-    return (
+    history = (
         f"{initial_history}\n"
         f" [{current_time}]"
         f" Calculation of {computed_index.name}"
         f" index ({config.frequency.adjective})"
         f" - icclim version: {icclim_version}"
     )
+    plans = [
+        cv.subdaily_aggregation
+        for cv in config.climate_variables
+        if cv.subdaily_aggregation is not None
+    ]
+    if plans:
+        history += " - sub-daily input aggregated: " + "; ".join(
+            p.describe() for p in plans
+        )
+    return history
 
 
 def _build_request_threshold(

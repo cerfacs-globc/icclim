@@ -117,6 +117,71 @@ But the percentiles will not be bootstrapped.
 
   Percentiles can be saved with ``save_percentile`` parameter of icclim.index.
 
+.. _sub_daily_input:
+
+Sub-daily input
+===============
+
+The ECA&D and DCSC indices are defined on daily values. When the time step of the input
+is finer than one day (for example hourly or 3-hourly data), icclim first reduces each
+variable to one value per calendar day, then computes the index on these daily values
+exactly as it does for daily input. For the indices that are computed from temperature
+variables only, the result is the same whether the input is daily or sub-daily.
+
+.. list-table:: Reduction of the sub-daily values of a day
+   :header-rows: 1
+
+   * - Variable
+     - Daily value
+   * - ``tasmax`` (maximum air temperature)
+     - maximum of the steps
+   * - ``tasmin`` (minimum air temperature)
+     - minimum of the steps
+   * - ``tas`` (mean air temperature)
+     - mean of the steps
+
+-  The day is the UTC calendar day, from 00:00 included to 24:00 excluded of the time
+   axis of the data. The number of steps in a day is derived from the time step of the
+   data (the time step must divide one day evenly, otherwise an
+   ``InvalidIcclimArgumentError`` is raised). The daily values are labelled at 00:00 of
+   their day.
+-  Sub-daily ``tasmax`` and ``tasmin`` values are interpreted as the maximum and the
+   minimum of the temperature within each time step (as in a ``cell_methods`` of
+   ``time: maximum`` and ``time: minimum``). Hourly instantaneous temperature is not a
+   ``tasmax``: the variable must be a ``tasmax`` or ``tasmin`` variable for icclim to take
+   the maximum or the minimum of its steps.
+-  The daily mean temperature is the mean of the steps. This differs from the ECA&D
+   ATBD, which builds the daily mean temperature as ``(TX + TN) / 2``.
+-  A day that has a missing time step (a NaN value, or a time step absent from the time
+   axis) is missing (NaN) by default. The ``subdaily_min_valid_fraction`` parameter
+   (between 0 excluded and 1, default 1) is the minimum fraction of the steps of a day
+   that must be valid to give a daily value: with 3-hourly data,
+   ``subdaily_min_valid_fraction=0.75`` accepts a day with at least 6 valid steps out of
+   8, and the daily value is computed from the valid steps.
+-  Percentile thresholds and base periods are computed after the reduction, from the
+   daily values, per day of year as for daily input.
+-  The reduction is lazy: it works on dask arrays and does not load the data.
+-  Indices that also use other variables than the temperature (precipitation, wind,
+   sunshine, humidity...) do not accept sub-daily input yet and raise an
+   ``InvalidIcclimArgumentError`` that asks to aggregate the data to daily first.
+
+For a generic index (``icclim.generic.*`` or ``icclim.index`` without a standard index)
+the aggregation is not guessed: with sub-daily input on a temperature variable, the
+``daily_aggregation`` argument (``"max"``, ``"min"``, ``"mean"`` or ``"sum"``) is
+required, otherwise an ``InvalidIcclimArgumentError`` is raised.
+
+.. code-block:: python
+
+        icclim.generic.count_occurrences(
+            in_files="hourly_tasmax.nc",
+            var_name="tasmax",
+            threshold=">= 25 degC",
+            daily_aggregation="max",  # the daily maximum of the hourly values
+        )
+
+``daily_aggregation="none"`` keeps the time steps as they are: the index is then computed
+on the sub-daily values.
+
 .. _slice_mode:
 
 ``slice_mode``

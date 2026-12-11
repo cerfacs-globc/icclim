@@ -178,7 +178,7 @@ def collect_git_context() -> dict[str, Any]:
 def describe_climate_variable(climate_var: ClimateVariable) -> dict[str, Any]:
     studied_data = climate_var.studied_data
     input_path = studied_data.encoding.get("source")
-    return {
+    description = {
         "name": climate_var.name,
         "data_name": studied_data.name,
         "input_path": input_path,
@@ -193,6 +193,9 @@ def describe_climate_variable(climate_var: ClimateVariable) -> dict[str, Any]:
         else None,
         "threshold": describe_threshold(climate_var.threshold),
     }
+    if climate_var.subdaily_aggregation is not None:
+        description["subdaily_aggregation"] = climate_var.subdaily_aggregation.to_dict()
+    return description
 
 
 def describe_threshold(threshold: Threshold | Any) -> dict[str, Any] | None:

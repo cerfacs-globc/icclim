@@ -21,11 +21,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from icclim.logger import Verbosity
-    from icclim._core.model.icclim_types import (
-        FrequencyLike,
-        InFileLike,
-        SamplingMethodLike,
-    )
+    from icclim._core.model.icclim_types import FrequencyLike, InFileLike, SamplingMethodLike
     from icclim._core.model.index_config import CompletenessLike
     from icclim.frequency import Frequency
     from icclim._core.model.netcdf_version import NetcdfVersion
@@ -114,18 +110,19 @@ def tg(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean of daily mean temperature.
 
     TG: Mean of daily mean temperature.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -167,6 +164,12 @@ def tg(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -234,14 +237,13 @@ def tg(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.TG,
         in_files=in_files,
@@ -259,6 +261,7 @@ def tg(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -275,18 +278,19 @@ def tn(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean of daily minimum temperature.
 
     TN: Mean of daily minimum temperature.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -328,6 +332,12 @@ def tn(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -395,14 +405,13 @@ def tn(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.TN,
         in_files=in_files,
@@ -420,6 +429,7 @@ def tn(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -436,18 +446,19 @@ def tx(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean of daily maximum temperature.
 
     TX: Mean of daily maximum temperature.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -489,6 +500,12 @@ def tx(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -556,14 +573,13 @@ def tx(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.TX,
         in_files=in_files,
@@ -581,6 +597,7 @@ def tx(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -597,17 +614,18 @@ def dtr(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean Diurnal Temperature Range.
 
     DTR: Mean Diurnal Temperature Range.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
+    
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. ``DTR`` is the mean of ``TX - TN``. The first name is the daily
@@ -616,7 +634,7 @@ def dtr(
        "tasmin"])``. With the names in the other order, the result is the mean of
        ``TN - TX``, negative.
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -658,6 +676,12 @@ def dtr(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -725,14 +749,13 @@ def dtr(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.DTR,
         in_files=in_files,
@@ -750,6 +773,7 @@ def dtr(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -766,17 +790,18 @@ def etr(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Intra-period extreme temperature range.
 
     ETR: Intra-period extreme temperature range.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
+    
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. ``ETR`` is ``max(TX) - min(TN)`` over each period. The first name is
@@ -786,7 +811,7 @@ def etr(
        the other order, the result is ``max(TN) - min(TX)``, a different quantity,
        not the opposite of ``ETR``.
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -828,6 +853,12 @@ def etr(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -895,14 +926,13 @@ def etr(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.ETR,
         in_files=in_files,
@@ -920,6 +950,7 @@ def etr(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -936,18 +967,19 @@ def vdtr(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean day-to-day variation in Diurnal Temperature Range, using only differences within each output period and dividing by the number of valid differences (not the ATBD's number of days in the period).
 
     vDTR: Mean day-to-day variation in Diurnal Temperature Range, using only differences within each output period and dividing by the number of valid differences (not the ATBD's number of days in the period).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -989,6 +1021,12 @@ def vdtr(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1056,14 +1094,13 @@ def vdtr(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.VDTR,
         in_files=in_files,
@@ -1081,6 +1118,7 @@ def vdtr(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -1097,18 +1135,19 @@ def su(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of Summer Days (Tmax > 25C).
 
     SU: Number of Summer Days (Tmax > 25C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1150,6 +1189,12 @@ def su(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1217,14 +1262,13 @@ def su(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.SU,
         in_files=in_files,
@@ -1242,6 +1286,7 @@ def su(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="> 25 degree_Celsius",
         ),
@@ -1261,18 +1306,19 @@ def tr(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of Tropical Nights (Tmin > 20C).
 
     TR: Number of Tropical Nights (Tmin > 20C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1314,6 +1360,12 @@ def tr(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1381,14 +1433,13 @@ def tr(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.TR,
         in_files=in_files,
@@ -1406,6 +1457,7 @@ def tr(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="> 20 degree_Celsius",
         ),
@@ -1429,19 +1481,20 @@ def wsdi(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
     split_runs_at_period_boundary: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Warm-spell duration index (days).
 
     WSDI: Warm-spell duration index (days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1499,6 +1552,12 @@ def wsdi(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1600,14 +1659,13 @@ def wsdi(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.WSDI,
         in_files=in_files,
@@ -1630,6 +1688,7 @@ def wsdi(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         split_runs_at_period_boundary=split_runs_at_period_boundary,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="> 90 doy_per",
             doy_window_width=5,
@@ -1657,18 +1716,19 @@ def tg90p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days when Tmean > 90th percentile.
 
     TG90p: Days when Tmean > 90th percentile.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1726,6 +1786,12 @@ def tg90p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1803,14 +1869,13 @@ def tg90p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.TG90P,
         in_files=in_files,
@@ -1832,6 +1897,7 @@ def tg90p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="> 90 doy_per",
             doy_window_width=5,
@@ -1859,18 +1925,19 @@ def tn90p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days when Tmin > 90th percentile.
 
     TN90p: Days when Tmin > 90th percentile.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1928,6 +1995,12 @@ def tn90p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2005,14 +2078,13 @@ def tn90p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.TN90P,
         in_files=in_files,
@@ -2034,6 +2106,7 @@ def tn90p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="> 90 doy_per",
             doy_window_width=5,
@@ -2061,18 +2134,19 @@ def tx90p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days when Tmax > 90th daily percentile.
 
     TX90p: Days when Tmax > 90th daily percentile.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2130,6 +2204,12 @@ def tx90p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2207,14 +2287,13 @@ def tx90p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.TX90P,
         in_files=in_files,
@@ -2236,6 +2315,7 @@ def tx90p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="> 90 doy_per",
             doy_window_width=5,
@@ -2259,18 +2339,19 @@ def txx(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum daily maximum temperature.
 
     TXx: Maximum daily maximum temperature.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2312,6 +2393,12 @@ def txx(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2379,14 +2466,13 @@ def txx(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.TXX,
         in_files=in_files,
@@ -2404,6 +2490,7 @@ def txx(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -2420,18 +2507,19 @@ def tnx(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum daily minimum temperature.
 
     TNx: Maximum daily minimum temperature.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2473,6 +2561,12 @@ def tnx(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2540,14 +2634,13 @@ def tnx(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.TNX,
         in_files=in_files,
@@ -2565,6 +2658,7 @@ def tnx(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -2581,18 +2675,19 @@ def csu(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = None,
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
     split_runs_at_period_boundary: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum number of consecutive summer days (Tmax >25 C).
 
     CSU: Maximum number of consecutive summer days (Tmax >25 C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
+    
     .. warning::
        Since icclim 7.4.0, the default is ``run_index="last"``: a run crossing
        a period boundary is counted in the period where it ends. A dry spell
@@ -2606,7 +2701,7 @@ def csu(
        PXCDD, PXCWD and this generic operation use the same convention for
        consistency; the ATBD does not require it for those indices.
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2648,6 +2743,12 @@ def csu(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2739,14 +2840,13 @@ def csu(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.CSU,
         in_files=in_files,
@@ -2765,6 +2865,7 @@ def csu(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         split_runs_at_period_boundary=split_runs_at_period_boundary,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="> 25 degree_Celsius",
         ),
@@ -2784,18 +2885,19 @@ def gd4(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Growing degree days (sum of Tmean > 4 C).
 
     GD4: Growing degree days (sum of Tmean > 4 C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2837,6 +2939,12 @@ def gd4(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2904,14 +3012,13 @@ def gd4(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.GD4,
         in_files=in_files,
@@ -2929,6 +3036,7 @@ def gd4(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="4 degree_Celsius",
         ),
@@ -2948,18 +3056,19 @@ def fd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of Frost Days (Tmin < 0C).
 
     FD: Number of Frost Days (Tmin < 0C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3001,6 +3110,12 @@ def fd(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3068,14 +3183,13 @@ def fd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.FD,
         in_files=in_files,
@@ -3093,6 +3207,7 @@ def fd(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="< 0 degree_Celsius",
         ),
@@ -3112,18 +3227,19 @@ def cfd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = None,
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
     split_runs_at_period_boundary: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum number of consecutive frost days (Tmin < 0 C).
 
     CFD: Maximum number of consecutive frost days (Tmin < 0 C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
+    
     .. warning::
        Since icclim 7.4.0, the default is ``run_index="last"``: a run crossing
        a period boundary is counted in the period where it ends. A dry spell
@@ -3137,7 +3253,7 @@ def cfd(
        PXCDD, PXCWD and this generic operation use the same convention for
        consistency; the ATBD does not require it for those indices.
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3179,6 +3295,12 @@ def cfd(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3270,14 +3392,13 @@ def cfd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.CFD,
         in_files=in_files,
@@ -3296,6 +3417,7 @@ def cfd(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         split_runs_at_period_boundary=split_runs_at_period_boundary,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="< 0 degree_Celsius",
         ),
@@ -3315,18 +3437,19 @@ def hd17(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Heating degree days (sum of Tmean < 17 C).
 
     HD17: Heating degree days (sum of Tmean < 17 C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3368,6 +3491,12 @@ def hd17(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3435,14 +3564,13 @@ def hd17(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.HD17,
         in_files=in_files,
@@ -3460,6 +3588,7 @@ def hd17(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="17 degree_Celsius",
         ),
@@ -3479,18 +3608,19 @@ def id(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of sharp Ice Days (Tmax < 0C).
 
     ID: Number of sharp Ice Days (Tmax < 0C).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3532,6 +3662,12 @@ def id(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3599,14 +3735,13 @@ def id(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.ID,
         in_files=in_files,
@@ -3624,6 +3759,7 @@ def id(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="< 0 degree_Celsius",
         ),
@@ -3647,18 +3783,19 @@ def tg10p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days when Tmean < 10th percentile.
 
     TG10p: Days when Tmean < 10th percentile.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3716,6 +3853,12 @@ def tg10p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3793,14 +3936,13 @@ def tg10p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.TG10P,
         in_files=in_files,
@@ -3822,6 +3964,7 @@ def tg10p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="< 10 doy_per",
             doy_window_width=5,
@@ -3849,18 +3992,19 @@ def tn10p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days when Tmin < 10th percentile.
 
     TN10p: Days when Tmin < 10th percentile.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3918,6 +4062,12 @@ def tn10p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3995,14 +4145,13 @@ def tn10p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.TN10P,
         in_files=in_files,
@@ -4024,6 +4173,7 @@ def tn10p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="< 10 doy_per",
             doy_window_width=5,
@@ -4051,18 +4201,19 @@ def tx10p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days when Tmax < 10th percentile.
 
     TX10p: Days when Tmax < 10th percentile.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -4120,6 +4271,12 @@ def tx10p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -4197,14 +4354,13 @@ def tx10p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.TX10P,
         in_files=in_files,
@@ -4226,6 +4382,7 @@ def tx10p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="< 10 doy_per",
             doy_window_width=5,
@@ -4249,18 +4406,19 @@ def txn(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Minimum daily maximum temperature.
 
     TXn: Minimum daily maximum temperature.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -4302,6 +4460,12 @@ def txn(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -4369,14 +4533,13 @@ def txn(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.TXN,
         in_files=in_files,
@@ -4394,6 +4557,7 @@ def txn(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -4410,18 +4574,19 @@ def tnn(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Minimum daily minimum temperature.
 
     TNn: Minimum daily minimum temperature.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -4463,6 +4628,12 @@ def tnn(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -4530,14 +4701,13 @@ def tnn(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.TNN,
         in_files=in_files,
@@ -4555,6 +4725,7 @@ def tnn(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -4575,19 +4746,20 @@ def csdi(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
     split_runs_at_period_boundary: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Cold-spell duration index (days).
 
     CSDI: Cold-spell duration index (days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -4645,6 +4817,12 @@ def csdi(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -4746,14 +4924,13 @@ def csdi(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.CSDI,
         in_files=in_files,
@@ -4776,6 +4953,7 @@ def csdi(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         split_runs_at_period_boundary=split_runs_at_period_boundary,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="< 10 doy_per",
             doy_window_width=5,
@@ -4799,18 +4977,19 @@ def cdd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = None,
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
     split_runs_at_period_boundary: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum consecutive dry days (Precip < 1mm).
 
     CDD: Maximum consecutive dry days (Precip < 1mm).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
+    
     .. warning::
        Since icclim 7.4.0, the default is ``run_index="last"``: a run crossing
        a period boundary is counted in the period where it ends. A dry spell
@@ -4824,7 +5003,7 @@ def cdd(
        PXCDD, PXCWD and this generic operation use the same convention for
        consistency; the ATBD does not require it for those indices.
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -4866,6 +5045,12 @@ def cdd(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -4957,14 +5142,13 @@ def cdd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.CDD,
         in_files=in_files,
@@ -4983,6 +5167,7 @@ def cdd(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         split_runs_at_period_boundary=split_runs_at_period_boundary,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="< 1 mm/day",
         ),
@@ -5002,18 +5187,19 @@ def prcptot(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Total precipitation during Wet Days.
 
     PRCPTOT: Total precipitation during Wet Days.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -5055,6 +5241,12 @@ def prcptot(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -5122,14 +5314,13 @@ def prcptot(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.PRCPTOT,
         in_files=in_files,
@@ -5147,6 +5338,7 @@ def prcptot(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query=">= 1 mm/day",
         ),
@@ -5166,18 +5358,19 @@ def rr1(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of Wet Days (precip >= 1 mm).
 
     RR1: Number of Wet Days (precip >= 1 mm).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -5219,6 +5412,12 @@ def rr1(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -5286,14 +5485,13 @@ def rr1(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.RR1,
         in_files=in_files,
@@ -5311,6 +5509,7 @@ def rr1(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query=">= 1 mm/day",
         ),
@@ -5330,18 +5529,19 @@ def sdii(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Average precipitation during Wet Days (SDII).
 
     SDII: Average precipitation during Wet Days (SDII).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -5383,6 +5583,12 @@ def sdii(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -5450,14 +5656,13 @@ def sdii(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.SDII,
         in_files=in_files,
@@ -5475,6 +5680,7 @@ def sdii(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query=">= 1 mm/day",
         ),
@@ -5494,18 +5700,19 @@ def cwd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = None,
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
     split_runs_at_period_boundary: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum consecutive wet days (Precip >= 1mm).
 
     CWD: Maximum consecutive wet days (Precip >= 1mm).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
+    
     .. warning::
        Since icclim 7.4.0, the default is ``run_index="last"``: a run crossing
        a period boundary is counted in the period where it ends. A dry spell
@@ -5519,7 +5726,7 @@ def cwd(
        PXCDD, PXCWD and this generic operation use the same convention for
        consistency; the ATBD does not require it for those indices.
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -5561,6 +5768,12 @@ def cwd(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -5652,14 +5865,13 @@ def cwd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.CWD,
         in_files=in_files,
@@ -5678,6 +5890,7 @@ def cwd(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         split_runs_at_period_boundary=split_runs_at_period_boundary,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query=">= 1 mm/day",
         ),
@@ -5697,18 +5910,19 @@ def rr(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Precipitation sum (mm).
 
     RR: Precipitation sum (mm).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -5750,6 +5964,12 @@ def rr(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -5817,14 +6037,13 @@ def rr(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.RR,
         in_files=in_files,
@@ -5842,6 +6061,7 @@ def rr(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="mm",
     )
 
@@ -5858,18 +6078,19 @@ def r10mm(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of heavy precipitation days (Precip >=10mm).
 
     R10mm: Number of heavy precipitation days (Precip >=10mm).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -5911,6 +6132,12 @@ def r10mm(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -5978,14 +6205,13 @@ def r10mm(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.R10MM,
         in_files=in_files,
@@ -6003,6 +6229,7 @@ def r10mm(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query=">= 10 mm/day",
         ),
@@ -6022,18 +6249,19 @@ def r20mm(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of very heavy precipitation days (Precip >= 20mm).
 
     R20mm: Number of very heavy precipitation days (Precip >= 20mm).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -6075,6 +6303,12 @@ def r20mm(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -6142,14 +6376,13 @@ def r20mm(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.R20MM,
         in_files=in_files,
@@ -6167,6 +6400,7 @@ def r20mm(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query=">= 20 mm/day",
         ),
@@ -6186,18 +6420,19 @@ def rx1day(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum 1-day total precipitation.
 
     RX1day: Maximum 1-day total precipitation.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -6239,6 +6474,12 @@ def rx1day(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -6306,14 +6547,13 @@ def rx1day(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.RX1DAY,
         in_files=in_files,
@@ -6331,6 +6571,7 @@ def rx1day(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="mm/day",
     )
 
@@ -6347,18 +6588,19 @@ def rx5day(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum 5-day total precipitation.
 
     RX5day: Maximum 5-day total precipitation.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -6400,6 +6642,12 @@ def rx5day(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -6467,14 +6715,13 @@ def rx5day(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.RX5DAY,
         in_files=in_files,
@@ -6492,6 +6739,7 @@ def rx5day(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="mm",
     )
 
@@ -6512,18 +6760,19 @@ def r75p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with RR > 75th percentile of daily amounts (moderate wet days).
 
     R75p: Days with RR > 75th percentile of daily amounts (moderate wet days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -6581,6 +6830,12 @@ def r75p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -6658,14 +6913,13 @@ def r75p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.R75P,
         in_files=in_files,
@@ -6687,6 +6941,7 @@ def r75p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="day",
     )
 
@@ -6707,18 +6962,19 @@ def r75ptot(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Precipitation fraction due to moderate wet days (> 75th percentile).
 
     R75pTOT: Precipitation fraction due to moderate wet days (> 75th percentile).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -6776,6 +7032,12 @@ def r75ptot(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -6853,14 +7115,13 @@ def r75ptot(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.R75PTOT,
         in_files=in_files,
@@ -6882,6 +7143,7 @@ def r75ptot(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="%",
     )
 
@@ -6902,18 +7164,19 @@ def r95p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with RR > 95th percentile of daily amounts (very wet days).
 
     R95p: Days with RR > 95th percentile of daily amounts (very wet days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -6971,6 +7234,12 @@ def r95p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -7048,14 +7317,13 @@ def r95p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.R95P,
         in_files=in_files,
@@ -7077,6 +7345,7 @@ def r95p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="day",
     )
 
@@ -7097,18 +7366,19 @@ def r95ptot(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Precipitation fraction due to very wet days (> 95th percentile).
 
     R95pTOT: Precipitation fraction due to very wet days (> 95th percentile).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -7166,6 +7436,12 @@ def r95ptot(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -7243,14 +7519,13 @@ def r95ptot(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.R95PTOT,
         in_files=in_files,
@@ -7272,6 +7547,7 @@ def r95ptot(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="%",
     )
 
@@ -7292,18 +7568,19 @@ def r99p(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with RR > 99th percentile of daily amounts (extremely wet days).
 
     R99p: Days with RR > 99th percentile of daily amounts (extremely wet days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -7361,6 +7638,12 @@ def r99p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -7438,14 +7721,13 @@ def r99p(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.R99P,
         in_files=in_files,
@@ -7467,6 +7749,7 @@ def r99p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="day",
     )
 
@@ -7487,18 +7770,19 @@ def r99ptot(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Precipitation fraction due to extremely wet days (> 99th percentile).
 
     R99pTOT: Precipitation fraction due to extremely wet days (> 99th percentile).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -7556,6 +7840,12 @@ def r99ptot(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -7633,14 +7923,13 @@ def r99ptot(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.R99PTOT,
         in_files=in_files,
@@ -7662,6 +7951,7 @@ def r99ptot(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="%",
     )
 
@@ -7678,18 +7968,19 @@ def sd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean of daily snow depth.
 
     SD: Mean of daily snow depth.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -7731,6 +8022,12 @@ def sd(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -7798,14 +8095,13 @@ def sd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.SD,
         in_files=in_files,
@@ -7823,6 +8119,7 @@ def sd(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="cm",
     )
 
@@ -7839,18 +8136,19 @@ def sd1(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Snow days (SD >= 1 cm).
 
     SD1: Snow days (SD >= 1 cm).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -7892,6 +8190,12 @@ def sd1(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -7959,14 +8263,13 @@ def sd1(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.SD1,
         in_files=in_files,
@@ -7984,6 +8287,7 @@ def sd1(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query=">= 1 cm",
         ),
@@ -8003,18 +8307,19 @@ def sd5cm(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of days with snow depth >= 5 cm.
 
     SD5cm: Number of days with snow depth >= 5 cm.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -8056,6 +8361,12 @@ def sd5cm(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -8123,14 +8434,13 @@ def sd5cm(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.SD5CM,
         in_files=in_files,
@@ -8148,6 +8458,7 @@ def sd5cm(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query=">= 5 cm",
         ),
@@ -8167,18 +8478,19 @@ def sd50cm(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of days with snow depth >= 50 cm.
 
     SD50cm: Number of days with snow depth >= 50 cm.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -8220,6 +8532,12 @@ def sd50cm(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -8287,14 +8605,13 @@ def sd50cm(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.SD50CM,
         in_files=in_files,
@@ -8312,6 +8629,7 @@ def sd50cm(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query=">= 50 cm",
         ),
@@ -8335,17 +8653,18 @@ def cd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with TG < 25th percentile of daily mean temperature and RR < 25th percentile of wet-day precipitation (RR >= 1 mm) (cold/dry days).
 
     CD: Days with TG < 25th percentile of daily mean temperature and RR < 25th percentile of wet-day precipitation (RR >= 1 mm) (cold/dry days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
+    
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. ``CD`` counts the days when the temperature and the precipitation
@@ -8356,7 +8675,7 @@ def cd(
        not interchangeable: with the names in the other order, the temperature is
        compared with a precipitation threshold, which fails on the units.
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -8414,6 +8733,12 @@ def cd(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -8491,14 +8816,13 @@ def cd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.CD,
         in_files=in_files,
@@ -8520,19 +8844,20 @@ def cd(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=[
-            build_threshold(
-                query="< 25 doy_per",
-                doy_window_width=5,
-                only_leap_years=only_leap_years,
-                interpolation=interpolation,
-                reference_period=base_period_time_range,
-            ),
-            build_threshold(
-                query="< 25 period_per",
-                threshold_min_value="1 millimeter / day",
-            ),
-        ],
+        build_threshold(
+            query="< 25 doy_per",
+            doy_window_width=5,
+            only_leap_years=only_leap_years,
+            interpolation=interpolation,
+            reference_period=base_period_time_range,
+        ),
+        build_threshold(
+            query="< 25 period_per",
+            threshold_min_value="1 millimeter / day",
+        )
+    ],
         out_unit="day",
     )
 
@@ -8553,17 +8878,18 @@ def cw(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with TG < 25th percentile of daily mean temperature and RR > 75th percentile of wet-day precipitation (RR >= 1 mm) (cold/wet days).
 
     CW: Days with TG < 25th percentile of daily mean temperature and RR > 75th percentile of wet-day precipitation (RR >= 1 mm) (cold/wet days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
+    
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. ``CW`` counts the days when the temperature and the precipitation
@@ -8574,7 +8900,7 @@ def cw(
        not interchangeable: with the names in the other order, the temperature is
        compared with a precipitation threshold, which fails on the units.
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -8632,6 +8958,12 @@ def cw(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -8709,14 +9041,13 @@ def cw(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.CW,
         in_files=in_files,
@@ -8738,19 +9069,20 @@ def cw(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=[
-            build_threshold(
-                query="< 25 doy_per",
-                doy_window_width=5,
-                only_leap_years=only_leap_years,
-                interpolation=interpolation,
-                reference_period=base_period_time_range,
-            ),
-            build_threshold(
-                query="> 75 period_per",
-                threshold_min_value="1 millimeter / day",
-            ),
-        ],
+        build_threshold(
+            query="< 25 doy_per",
+            doy_window_width=5,
+            only_leap_years=only_leap_years,
+            interpolation=interpolation,
+            reference_period=base_period_time_range,
+        ),
+        build_threshold(
+            query="> 75 period_per",
+            threshold_min_value="1 millimeter / day",
+        )
+    ],
         out_unit="day",
     )
 
@@ -8771,17 +9103,18 @@ def wd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with TG > 75th percentile of daily mean temperature and RR < 25th percentile of wet-day precipitation (RR >= 1 mm) (warm/dry days).
 
     WD: Days with TG > 75th percentile of daily mean temperature and RR < 25th percentile of wet-day precipitation (RR >= 1 mm) (warm/dry days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
+    
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. ``WD`` counts the days when the temperature and the precipitation
@@ -8792,7 +9125,7 @@ def wd(
        not interchangeable: with the names in the other order, the temperature is
        compared with a precipitation threshold, which fails on the units.
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -8850,6 +9183,12 @@ def wd(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -8927,14 +9266,13 @@ def wd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.WD,
         in_files=in_files,
@@ -8956,19 +9294,20 @@ def wd(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=[
-            build_threshold(
-                query="> 75 doy_per",
-                doy_window_width=5,
-                only_leap_years=only_leap_years,
-                interpolation=interpolation,
-                reference_period=base_period_time_range,
-            ),
-            build_threshold(
-                query="< 25 period_per",
-                threshold_min_value="1 millimeter / day",
-            ),
-        ],
+        build_threshold(
+            query="> 75 doy_per",
+            doy_window_width=5,
+            only_leap_years=only_leap_years,
+            interpolation=interpolation,
+            reference_period=base_period_time_range,
+        ),
+        build_threshold(
+            query="< 25 period_per",
+            threshold_min_value="1 millimeter / day",
+        )
+    ],
         out_unit="day",
     )
 
@@ -8989,17 +9328,18 @@ def ww(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with TG > 75th percentile of daily mean temperature and RR > 75th percentile of wet-day precipitation (RR >= 1 mm) (warm/wet days).
 
     WW: Days with TG > 75th percentile of daily mean temperature and RR > 75th percentile of wet-day precipitation (RR >= 1 mm) (warm/wet days).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
+    
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. ``WW`` counts the days when the temperature and the precipitation
@@ -9010,7 +9350,7 @@ def ww(
        not interchangeable: with the names in the other order, the temperature is
        compared with a precipitation threshold, which fails on the units.
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -9068,6 +9408,12 @@ def ww(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -9145,14 +9491,13 @@ def ww(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.WW,
         in_files=in_files,
@@ -9174,19 +9519,20 @@ def ww(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=[
-            build_threshold(
-                query="> 75 doy_per",
-                doy_window_width=5,
-                only_leap_years=only_leap_years,
-                interpolation=interpolation,
-                reference_period=base_period_time_range,
-            ),
-            build_threshold(
-                query="> 75 period_per",
-                threshold_min_value="1 millimeter / day",
-            ),
-        ],
+        build_threshold(
+            query="> 75 doy_per",
+            doy_window_width=5,
+            only_leap_years=only_leap_years,
+            interpolation=interpolation,
+            reference_period=base_period_time_range,
+        ),
+        build_threshold(
+            query="> 75 period_per",
+            threshold_min_value="1 millimeter / day",
+        )
+    ],
         out_unit="day",
     )
 
@@ -9203,18 +9549,19 @@ def fxx(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum value of daily maximum wind gust.
 
     FXx: Maximum value of daily maximum wind gust.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -9256,6 +9603,12 @@ def fxx(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -9323,14 +9676,13 @@ def fxx(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.FXX,
         in_files=in_files,
@@ -9348,6 +9700,7 @@ def fxx(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="m s-1",
     )
 
@@ -9364,18 +9717,19 @@ def fg6bft(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with daily averaged wind ≥ 6 Bft (10.8 m s-1).
 
     FG6Bft: Days with daily averaged wind ≥ 6 Bft (10.8 m s-1).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -9417,6 +9771,12 @@ def fg6bft(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -9484,14 +9844,13 @@ def fg6bft(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.FG6BFT,
         in_files=in_files,
@@ -9509,6 +9868,7 @@ def fg6bft(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query=">= 10.8 m s-1",
         ),
@@ -9528,18 +9888,19 @@ def fgcalm(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Calm days, days with daily averaged wind <= 2 m s-1.
 
     FGcalm: Calm days, days with daily averaged wind <= 2 m s-1.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -9581,6 +9942,12 @@ def fgcalm(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -9648,14 +10015,13 @@ def fgcalm(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.FGCALM,
         in_files=in_files,
@@ -9673,6 +10039,7 @@ def fgcalm(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="<= 2 m s-1",
         ),
@@ -9692,18 +10059,19 @@ def fg(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean of daily mean wind strength.
 
     FG: Mean of daily mean wind strength.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -9745,6 +10113,12 @@ def fg(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -9812,14 +10186,13 @@ def fg(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.FG,
         in_files=in_files,
@@ -9837,6 +10210,7 @@ def fg(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="m s-1",
     )
 
@@ -9853,18 +10227,19 @@ def ddnorth(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with northerly winds (DD > 315° or DD ≤ 45°).
 
     DDnorth: Days with northerly winds (DD > 315° or DD ≤ 45°).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -9906,6 +10281,12 @@ def ddnorth(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -9973,14 +10354,13 @@ def ddnorth(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.DDNORTH,
         in_files=in_files,
@@ -9998,6 +10378,7 @@ def ddnorth(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="> 315 degree OR <= 45 degree",
         ),
@@ -10017,18 +10398,19 @@ def ddeast(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with easterly winds (45° < DD <= 135°).
 
     DDeast: Days with easterly winds (45° < DD <= 135°).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -10070,6 +10452,12 @@ def ddeast(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -10137,14 +10525,13 @@ def ddeast(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.DDEAST,
         in_files=in_files,
@@ -10162,6 +10549,7 @@ def ddeast(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="> 45 degree AND <= 135 degree",
         ),
@@ -10181,18 +10569,19 @@ def ddsouth(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with southerly winds (135° < DD <= 225°).
 
     DDsouth: Days with southerly winds (135° < DD <= 225°).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -10234,6 +10623,12 @@ def ddsouth(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -10301,14 +10696,13 @@ def ddsouth(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.DDSOUTH,
         in_files=in_files,
@@ -10326,6 +10720,7 @@ def ddsouth(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="> 135 degree AND <= 225 degree",
         ),
@@ -10345,18 +10740,19 @@ def ddwest(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with westerly winds (225° < DD <= 315°).
 
     DDwest: Days with westerly winds (225° < DD <= 315°).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -10398,6 +10794,12 @@ def ddwest(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -10465,14 +10867,13 @@ def ddwest(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.DDWEST,
         in_files=in_files,
@@ -10490,6 +10891,7 @@ def ddwest(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         threshold=build_threshold(
             query="> 225 degree AND <= 315 degree",
         ),
@@ -10509,18 +10911,19 @@ def gsl(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Growing season length.
 
     GSL: Growing season length.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -10562,6 +10965,12 @@ def gsl(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -10629,14 +11038,13 @@ def gsl(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.GSL,
         in_files=in_files,
@@ -10654,6 +11062,7 @@ def gsl(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="day",
     )
 
@@ -10671,18 +11080,19 @@ def spi6(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """6-Month Standardized Precipitation Index.
 
     SPI6: 6-Month Standardized Precipitation Index.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -10740,6 +11150,12 @@ def spi6(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -10807,14 +11223,13 @@ def spi6(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.SPI6,
         in_files=in_files,
@@ -10833,6 +11248,7 @@ def spi6(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="",
     )
 
@@ -10850,18 +11266,19 @@ def spi3(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """3-Month Standardized Precipitation Index.
 
     SPI3: 3-Month Standardized Precipitation Index.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -10919,6 +11336,12 @@ def spi3(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -10986,14 +11409,13 @@ def spi3(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.SPI3,
         in_files=in_files,
@@ -11012,6 +11434,7 @@ def spi3(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="",
     )
 
@@ -11028,18 +11451,19 @@ def pp(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean of daily sea level pressure (hPa).
 
     PP: Mean of daily sea level pressure (hPa).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -11081,6 +11505,12 @@ def pp(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -11148,14 +11578,13 @@ def pp(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.PP,
         in_files=in_files,
@@ -11173,6 +11602,7 @@ def pp(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="hPa",
     )
 
@@ -11189,18 +11619,19 @@ def ss(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Sunshine duration (hours).
 
     SS: Sunshine duration (hours).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -11242,6 +11673,12 @@ def ss(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -11309,14 +11746,13 @@ def ss(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.SS,
         in_files=in_files,
@@ -11334,6 +11770,7 @@ def ss(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="hours",
     )
 
@@ -11350,18 +11787,19 @@ def rh(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean of daily relative humidity (%).
 
     RH: Mean of daily relative humidity (%).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -11403,6 +11841,12 @@ def rh(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -11470,14 +11914,13 @@ def rh(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.RH,
         in_files=in_files,
@@ -11495,6 +11938,7 @@ def rh(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="%",
     )
 
@@ -11511,18 +11955,19 @@ def hi(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Huglin Index (degree_Celsius day): sum from 1 April to 30 September of ((TG - 10) + (TX - 10)) / 2 * K, K being the daylength coefficient of the latitude (1.00 up to 40 N, 1.02 up to 42 N, 1.03 up to 44 N, 1.04 up to 46 N, 1.05 up to 48 N and 1.06 up to 50 N; each band includes its upper boundary). The index is defined for the northern hemisphere only: the result is missing at latitudes below 0 (southern hemisphere) and above 50 degrees north.
 
     HI: Huglin Index (degree_Celsius day): sum from 1 April to 30 September of ((TG - 10) + (TX - 10)) / 2 * K, K being the daylength coefficient of the latitude (1.00 up to 40 N, 1.02 up to 42 N, 1.03 up to 44 N, 1.04 up to 46 N, 1.05 up to 48 N and 1.06 up to 50 N; each band includes its upper boundary). The index is defined for the northern hemisphere only: the result is missing at latitudes below 0 (southern hemisphere) and above 50 degrees north.
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -11564,6 +12009,12 @@ def hi(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -11631,14 +12082,13 @@ def hi(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.HI,
         in_files=in_files,
@@ -11656,6 +12106,7 @@ def hi(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="degree_Celsius day",
     )
 
@@ -11672,18 +12123,19 @@ def bedd(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Biologically Effective Degree Days (degree_Celsius day): sum from 1 April to 30 September of min(max((TX + TN) / 2 - 10, 0), 9).
 
     BEDD: Biologically Effective Degree Days (degree_Celsius day): sum from 1 April to 30 September of min(max((TX + TN) / 2 - 10, 0), 9).
     Source: ECA&D, Algorithm Theoretical Basis Document (ATBD) v11.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -11725,6 +12177,12 @@ def bedd(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -11792,14 +12250,13 @@ def bedd(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
 
     """  # noqa: D401
     from icclim.ecad.registry import EcadIndexRegistry  # noqa: PLC0415
-
     return icclim.index(
         index_name=EcadIndexRegistry.BEDD,
         in_files=in_files,
@@ -11817,5 +12274,6 @@ def bedd(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
         out_unit="degree_Celsius day",
     )

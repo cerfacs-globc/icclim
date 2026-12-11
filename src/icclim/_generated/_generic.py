@@ -21,11 +21,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from icclim.logger import Verbosity
-    from icclim._core.model.icclim_types import (
-        FrequencyLike,
-        InFileLike,
-        SamplingMethodLike,
-    )
+    from icclim._core.model.icclim_types import FrequencyLike, InFileLike, SamplingMethodLike
     from icclim._core.model.index_config import CompletenessLike
     from icclim.frequency import Frequency
     from icclim._core.model.netcdf_version import NetcdfVersion
@@ -73,17 +69,19 @@ def count_occurrences(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Count occurrences when threshold(s) are met (e.g. SU, Tx90p, RR1).
 
     count_occurrences: Count occurrences when threshold(s) are met (e.g. SU, Tx90p, RR1).
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -130,6 +128,23 @@ def count_occurrences(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -203,7 +218,7 @@ def count_occurrences(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -231,6 +246,8 @@ def count_occurrences(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -249,17 +266,19 @@ def max_consecutive_occurrence(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = None,
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
     split_runs_at_period_boundary: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Count the maximum number of consecutive occurrences when threshold(s) are met (e.g. CDD, CSU, CWD).
 
     max_consecutive_occurrence: Count the maximum number of consecutive occurrences when threshold(s) are met (e.g. CDD, CSU, CWD).
 
-
+    
     .. warning::
        Since icclim 7.4.0, the default is ``run_index="last"``: a run crossing
        a period boundary is counted in the period where it ends. A dry spell
@@ -273,7 +292,7 @@ def max_consecutive_occurrence(
        PXCDD, PXCWD and this generic operation use the same convention for
        consistency; the ATBD does not require it for those indices.
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -320,6 +339,23 @@ def max_consecutive_occurrence(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -417,7 +453,7 @@ def max_consecutive_occurrence(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -446,6 +482,8 @@ def max_consecutive_occurrence(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         split_runs_at_period_boundary=split_runs_at_period_boundary,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -465,18 +503,20 @@ def sum_of_spell_lengths(
     date_event: bool = False,
     min_spell_length: int | None = 6,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
     split_runs_at_period_boundary: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Sum the lengths of each consecutive occurrence spell when threshold(s) are met. The minimum spell length is controlled by `min_spell_length` (e.g. WSDI, CSDI).
 
     sum_of_spell_lengths: Sum the lengths of each consecutive occurrence spell when threshold(s) are met. The minimum spell length is controlled by `min_spell_length` (e.g. WSDI, CSDI).
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -523,6 +563,23 @@ def sum_of_spell_lengths(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -623,7 +680,7 @@ def sum_of_spell_lengths(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -653,6 +710,8 @@ def sum_of_spell_lengths(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         split_runs_at_period_boundary=split_runs_at_period_boundary,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -671,17 +730,19 @@ def excess(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Compute the excess over the given threshold. The excess is `sum(x[x>t] - t)` where x is the studied variable and t the threshold (e.g. GD4).
 
     excess: Compute the excess over the given threshold. The excess is `sum(x[x>t] - t)` where x is the studied variable and t the threshold (e.g. GD4).
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -728,6 +789,23 @@ def excess(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -801,7 +879,7 @@ def excess(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -829,6 +907,8 @@ def excess(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -847,17 +927,19 @@ def deficit(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Compute the deficit below the given threshold. The deficit is `sum(t - x[x<t])` where x is the studied variable and t the threshold (e.g. HD17).
 
     deficit: Compute the deficit below the given threshold. The deficit is `sum(t - x[x<t])` where x is the studied variable and t the threshold (e.g. HD17).
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -904,6 +986,23 @@ def deficit(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -977,7 +1076,7 @@ def deficit(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -1005,6 +1104,8 @@ def deficit(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -1023,17 +1124,19 @@ def fraction_of_total(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Compute the fraction of values meeting threshold(s) over the sum of every values (e.g. R75pTOT, R95pTOT).
 
     fraction_of_total: Compute the fraction of values meeting threshold(s) over the sum of every values (e.g. R75pTOT, R95pTOT).
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1080,6 +1183,23 @@ def fraction_of_total(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1153,7 +1273,7 @@ def fraction_of_total(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -1181,6 +1301,8 @@ def fraction_of_total(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -1199,17 +1321,19 @@ def maximum(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Maximum of values that met threshold(s), if threshold(s) are given (e.g. Txx, Tnx).
 
     maximum: Maximum of values that met threshold(s), if threshold(s) are given (e.g. Txx, Tnx).
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1256,6 +1380,23 @@ def maximum(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1329,7 +1470,7 @@ def maximum(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -1357,6 +1498,8 @@ def maximum(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -1375,17 +1518,19 @@ def minimum(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Minimum of values that met threshold(s), if threshold(s) are given (e.g. Txn, Tnn).
 
     minimum: Minimum of values that met threshold(s), if threshold(s) are given (e.g. Txn, Tnn).
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1432,6 +1577,23 @@ def minimum(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1505,7 +1667,7 @@ def minimum(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -1533,6 +1695,8 @@ def minimum(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -1551,17 +1715,19 @@ def average(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Average of values that met threshold(s), if threshold(s) are given (e.g. Tx, Tn).
 
     average: Average of values that met threshold(s), if threshold(s) are given (e.g. Tx, Tn).
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1608,6 +1774,23 @@ def average(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1681,7 +1864,7 @@ def average(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -1709,6 +1892,8 @@ def average(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -1727,17 +1912,19 @@ def sum(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Sum of values that met threshold(s), if threshold(s) are given (e.g. PRCPTOT, RR).
 
     sum: Sum of values that met threshold(s), if threshold(s) are given (e.g. PRCPTOT, RR).
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1784,6 +1971,23 @@ def sum(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1857,7 +2061,7 @@ def sum(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -1885,6 +2089,8 @@ def sum(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -1903,17 +2109,19 @@ def standard_deviation(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Standard deviation of values that met threshold(s), if threshold(s) are given.
 
     standard_deviation: Standard deviation of values that met threshold(s), if threshold(s) are given.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -1960,6 +2168,23 @@ def standard_deviation(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2033,7 +2258,7 @@ def standard_deviation(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -2061,6 +2286,8 @@ def standard_deviation(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -2080,17 +2307,19 @@ def max_of_rolling_sum(
     date_event: bool = False,
     rolling_window_width: int | None = 5,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Maximum of rolling sum over time dimension (e.g. RX5DAY: maximum 5 days window of precipitation accumulation).
 
     max_of_rolling_sum: Maximum of rolling sum over time dimension (e.g. RX5DAY: maximum 5 days window of precipitation accumulation).
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2137,6 +2366,23 @@ def max_of_rolling_sum(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2213,7 +2459,7 @@ def max_of_rolling_sum(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -2242,6 +2488,8 @@ def max_of_rolling_sum(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -2261,17 +2509,19 @@ def min_of_rolling_sum(
     date_event: bool = False,
     rolling_window_width: int | None = 5,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Minimum of rolling sum over time dimension.
 
     min_of_rolling_sum: Minimum of rolling sum over time dimension.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2318,6 +2568,23 @@ def min_of_rolling_sum(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2394,7 +2661,7 @@ def min_of_rolling_sum(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -2423,6 +2690,8 @@ def min_of_rolling_sum(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -2442,17 +2711,19 @@ def max_of_rolling_average(
     date_event: bool = False,
     rolling_window_width: int | None = 5,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Maximum of rolling average over time dimension.
 
     max_of_rolling_average: Maximum of rolling average over time dimension.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2499,6 +2770,23 @@ def max_of_rolling_average(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2575,7 +2863,7 @@ def max_of_rolling_average(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -2604,6 +2892,8 @@ def max_of_rolling_average(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -2623,17 +2913,19 @@ def min_of_rolling_average(
     date_event: bool = False,
     rolling_window_width: int | None = 5,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Minimum of rolling average over time dimension.
 
     min_of_rolling_average: Minimum of rolling average over time dimension.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2680,6 +2972,23 @@ def min_of_rolling_average(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2756,7 +3065,7 @@ def min_of_rolling_average(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -2785,6 +3094,8 @@ def min_of_rolling_average(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -2803,16 +3114,18 @@ def mean_of_difference(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Average of the difference between two variables, or one variable and it's reference period values (e.g. DTR: `mean(tasmax - tasmin)`).
 
     mean_of_difference: Average of the difference between two variables, or one variable and it's reference period values (e.g. DTR: `mean(tasmax - tasmin)`).
 
-
+    
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. ``mean_of_difference`` is the mean of ``first - second``. The first
@@ -2820,7 +3133,7 @@ def mean_of_difference(
        ``icclim.mean_of_difference(ds, var_name=["tasmax", "tasmin"])``. With the
        names in the other order, the result is the opposite.
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -2867,6 +3180,23 @@ def mean_of_difference(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2940,7 +3270,7 @@ def mean_of_difference(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -2968,6 +3298,8 @@ def mean_of_difference(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -2986,17 +3318,19 @@ def absolute_mean_of_difference(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Absolute value of the average of the difference between two variables: the mean of the daily differences is taken for each period, then its absolute value for each grid point. The result is always non-negative and does not depend on the order of the two variables (e.g. TRAV: `abs(mean(tasmax - tasmin))`).
 
     absolute_mean_of_difference: Absolute value of the average of the difference between two variables: the mean of the daily differences is taken for each period, then its absolute value for each grid point. The result is always non-negative and does not depend on the order of the two variables (e.g. TRAV: `abs(mean(tasmax - tasmin))`).
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3043,6 +3377,23 @@ def absolute_mean_of_difference(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3116,7 +3467,7 @@ def absolute_mean_of_difference(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -3144,6 +3495,8 @@ def absolute_mean_of_difference(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -3162,16 +3515,18 @@ def difference_of_extremes(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Difference of extremes between two variables, or one variable and it's reference period values. The extremes are always `maximum` for the first variable and `minimum` for the second variable (e.g. ETR: `max(tasmax) - min(tasmin)`).
 
     difference_of_extremes: Difference of extremes between two variables, or one variable and it's reference period values. The extremes are always `maximum` for the first variable and `minimum` for the second variable (e.g. ETR: `max(tasmax) - min(tasmin)`).
 
-
+    
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. ``difference_of_extremes`` is ``max(first) - min(second)`` over each
@@ -3181,7 +3536,7 @@ def difference_of_extremes(
        the names in the other order, the result is ``max(second) - min(first)``, a
        different quantity, not the opposite.
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3228,6 +3583,23 @@ def difference_of_extremes(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3301,7 +3673,7 @@ def difference_of_extremes(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -3329,6 +3701,8 @@ def difference_of_extremes(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -3347,17 +3721,19 @@ def mean_of_absolute_one_time_step_difference(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Average of the absolute one time step by one time step difference between two variables, or one variable and it's reference period values (e.g. vDTR: `mean((tasmax[i] - tasmin[i]) - (tasmax[i-1] - tasmin[i-1])` ; where i is a time step within the output period). The first time step of each period contributes no difference, and the mean divides by the number of valid differences, not by the period's number of time steps.
 
     mean_of_absolute_one_time_step_difference: Average of the absolute one time step by one time step difference between two variables, or one variable and it's reference period values (e.g. vDTR: `mean((tasmax[i] - tasmin[i]) - (tasmax[i-1] - tasmin[i-1])` ; where i is a time step within the output period). The first time step of each period contributes no difference, and the mean divides by the number of valid differences, not by the period's number of time steps.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3404,6 +3780,23 @@ def mean_of_absolute_one_time_step_difference(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3477,7 +3870,7 @@ def mean_of_absolute_one_time_step_difference(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -3505,6 +3898,8 @@ def mean_of_absolute_one_time_step_difference(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -3524,16 +3919,18 @@ def difference_of_means(
     date_event: bool = False,
     sampling_method: SamplingMethodLike = "resample",
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Difference of the average between two variables, or one variable and it's reference period values (e.g. anomaly: `mean(tasmax) - mean(tasmax_ref]))`.
 
     difference_of_means: Difference of the average between two variables, or one variable and it's reference period values (e.g. anomaly: `mean(tasmax) - mean(tasmax_ref]))`.
 
-
+    
     .. note::
        ``var_name`` is positional: the order of its names is the order of the
        formula. When two variables are given, ``difference_of_means`` is the mean of
@@ -3543,7 +3940,7 @@ def difference_of_means(
        var_name=["tas_scenario", "tas_reference"])``. With the names in the other
        order, the result is the opposite anomaly.
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3590,6 +3987,23 @@ def difference_of_means(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3671,7 +4085,7 @@ def difference_of_means(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -3700,6 +4114,8 @@ def difference_of_means(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
@@ -3718,17 +4134,19 @@ def percentile(
     logs_verbosity: Verbosity | str = "LOW",
     date_event: bool = False,
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-) -> Dataset:
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
+    ) -> Dataset:
     """Percentile of a variable.
 
     percentile: Percentile of a variable.
 
-
-
+    
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3775,6 +4193,23 @@ def percentile(
         Default depend on the index, see their individual definition.
         When a list of threshold is provided, the index will be computed for each
         thresholds.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3848,7 +4283,7 @@ def percentile(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -3876,12 +4311,14 @@ def percentile(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
     )
 
 
 def custom_index(
-    user_index: UserIndexDict,
-    in_files: InFileLike,
+        user_index: UserIndexDict,
+        in_files: InFileLike,
     var_name: str | Sequence[str] | None = None,
     slice_mode: FrequencyLike | Frequency = "year",
     time_range: Sequence[dt.datetime | str] | None = None,
@@ -3901,10 +4338,12 @@ def custom_index(
     rolling_window_width: int | None = 5,
     sampling_method: SamplingMethodLike = "resample",
     run_index: str | None = "first",
-    allow_partial_seasons: bool | Literal["start", "end"] | None = None,
+    allow_partial_seasons: bool | Literal['start', 'end'] | None = None,
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
+    daily_aggregation: str | None = None,
+    subdaily_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Compute custom indices using simple operators.
 
@@ -3917,7 +4356,7 @@ def custom_index(
     Use the `user_index` parameter to describe how the index should be computed.
     You can find some examples in icclim documentation at :ref:`custom indices`
 
-
+    
     Parameters
     ----------
     in_files : str | list[str] | Dataset | DataArray | InputDictionary
@@ -3975,6 +4414,23 @@ def custom_index(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
+    daily_aggregation : str | None
+        ``optional`` Only for sub-daily input (time step finer than one day). How the
+        values of each UTC calendar day are reduced to one daily value before the
+        index is computed: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. For the
+        ECA&D and DCSC indices the aggregation is defined by the standard variable
+        (``tasmax``: ``"max"``, ``tasmin``: ``"min"``, ``tas``: ``"mean"``) and this
+        argument is not needed. For a generic index (``index_name=None`` or a generic
+        indicator) on a variable that has a standard daily aggregation, sub-daily
+        input without this argument raises an ``InvalidIcclimArgumentError``; pass
+        ``"none"`` to compute the index on the time steps as they are.
+        See :ref:`sub_daily_input`.
+    subdaily_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced to daily values. The
+        minimum fraction of valid (not missing) time steps that a day must have to
+        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
+        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
+        least 6 valid steps out of 8 (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -4073,7 +4529,7 @@ def custom_index(
         the final output period is allowed to be computed from available source
         timesteps. This is useful for an ongoing month or year at the end of a
         time series. Ignored when ``allow_missing_periods=True``.
-
+    
     Notes
     -----
     This function has been auto-generated.
@@ -4105,4 +4561,7 @@ def custom_index(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
+        daily_aggregation=daily_aggregation,
+        subdaily_min_valid_fraction=subdaily_min_valid_fraction
     )
+    
