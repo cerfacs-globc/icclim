@@ -15,7 +15,7 @@ from icclim._core.model.standard_variable import StandardVariableRegistry as Var
 from icclim._core.subdaily_aggregation import (
     aggregate_to_daily,
     steps_per_day,
-    validate_subdaily_aggregation,
+    validate_aggregation_method,
     validate_min_valid_fraction,
 )
 from icclim.dcsc.registry import DcscIndexRegistry
@@ -223,7 +223,7 @@ def test_a_day_with_a_missing_step_has_a_value_with_the_minimum_fraction() -> No
         index_name="TG",
         in_files=ds,
         slice_mode="day",
-        subdaily_min_valid_fraction=7 / 8,
+        aggregation_min_valid_fraction=7 / 8,
         logs_verbosity="SILENT",
     )
 
@@ -239,7 +239,7 @@ def test_a_day_below_the_minimum_fraction_is_nan() -> None:
         index_name="TG",
         in_files=ds,
         slice_mode="day",
-        subdaily_min_valid_fraction=7 / 8,
+        aggregation_min_valid_fraction=7 / 8,
         logs_verbosity="SILENT",
     )
 
@@ -320,8 +320,10 @@ def test_generic_index_is_daily_by_default_with_exactly_one_warning() -> None:
     message = str(ours[0].message)
     assert "3h" in message
     assert "'mean'" in message
-    assert "subdaily_target_frequency='native'" in message
-    assert "1D" in message
+    assert "aggregation_frequency='timestep'" in message
+    assert "daily" in message
+    assert "aggregation_frequency" in message
+    assert "aggregation_method" in message
 
 
 def test_standard_index_gives_exactly_one_warning() -> None:
@@ -352,15 +354,15 @@ def test_generic_index_with_an_explicit_function() -> None:
     ds = _tas_dataset()
     daily = ds.resample(time="1D").max(keep_attrs=True)
 
-    actual = _generic(ds, subdaily_aggregation="max")
+    actual = _generic(ds, aggregation_method="max")
 
     np.testing.assert_array_equal(
         actual.count_occurrences.values, _generic(daily).count_occurrences.values
     )
 
 
-def test_generic_index_can_keep_the_native_time_step() -> None:
-    result = _generic(_tas_dataset(), subdaily_target_frequency="native")
+def test_generic_index_can_keep_the_timestep() -> None:
+    result = _generic(_tas_dataset(), aggregation_frequency="timestep")
 
     # 5 steps of 3 hours per day: counted in hours, as before (not days)
     assert result.count_occurrences.values.item() == 31 * 5 * 3
@@ -371,11 +373,11 @@ def test_generic_index_with_a_target_frequency() -> None:
     ds = _tas_dataset()  # 3-hourly values 0..7 repeated
     six_hourly = ds.resample(time="6h").max(keep_attrs=True)
 
-    actual = _generic(ds, subdaily_target_frequency="6h", subdaily_aggregation="max")
+    actual = _generic(ds, aggregation_frequency="6h", aggregation_method="max")
 
     np.testing.assert_array_equal(
         actual.count_occurrences.values,
-        _generic(six_hourly, subdaily_target_frequency="native")
+        _generic(six_hourly, aggregation_frequency="timestep")
         .count_occurrences.values,
     )
 
@@ -405,10 +407,10 @@ def test_a_target_frequency_without_function_for_an_unknown_variable_raises() ->
                              attrs={"units": "m"})}
     )
 
-    with pytest.raises(InvalidIcclimArgumentError, match="needs subdaily_aggregation"):
+    with pytest.raises(InvalidIcclimArgumentError, match="needs aggregation_method"):
         icclim.index(
             index_name="count_occurrences", in_files=ds, var_name="foo",
-            threshold=">= 10 m", subdaily_target_frequency="6h",
+            threshold=">= 10 m", aggregation_frequency="6h",
             logs_verbosity="SILENT",
         )
 
@@ -417,14 +419,14 @@ def test_standard_index_rejects_another_target_frequency() -> None:
     with pytest.raises(InvalidIcclimArgumentError, match="only for generic"):
         icclim.index(
             index_name="TG", in_files=_tas_dataset(),
-            subdaily_target_frequency="6h", logs_verbosity="SILENT",
+            aggregation_frequency="6h", logs_verbosity="SILENT",
         )
 
 
 def test_standard_index_rejects_a_different_aggregation() -> None:
     with pytest.raises(InvalidIcclimArgumentError, match="only for generic"):
         icclim.index(
-            index_name="TG", in_files=_tas_dataset(), subdaily_aggregation="max",
+            index_name="TG", in_files=_tas_dataset(), aggregation_method="max",
             logs_verbosity="SILENT",
         )
 
@@ -436,15 +438,15 @@ def test_aggregation_is_recorded_in_the_history() -> None:
     )
 
     assert "sub-daily input aggregated" in result.attrs["history"]
-    assert "3h steps aggregated to 1D with 'mean'" in result.attrs["history"]
+    assert "3h steps aggregated to daily with method 'mean'" in result.attrs["history"]
 
 
 def test_invalid_arguments() -> None:
-    with pytest.raises(InvalidIcclimArgumentError, match="Unknown subdaily_aggregation"):
-        validate_subdaily_aggregation("median")
-    with pytest.raises(InvalidIcclimArgumentError, match="subdaily_min_valid_fraction"):
+    with pytest.raises(InvalidIcclimArgumentError, match="Unknown aggregation_method"):
+        validate_aggregation_method("median")
+    with pytest.raises(InvalidIcclimArgumentError, match="aggregation_min_valid_fraction"):
         validate_min_valid_fraction(0)
-    with pytest.raises(InvalidIcclimArgumentError, match="subdaily_min_valid_fraction"):
+    with pytest.raises(InvalidIcclimArgumentError, match="aggregation_min_valid_fraction"):
         validate_min_valid_fraction(1.5)
 
 
@@ -455,7 +457,7 @@ def test_daily_input_ignores_the_arguments() -> None:
         index_name="TG",
         in_files=daily,
         slice_mode="month",
-        subdaily_min_valid_fraction=0.5,
+        aggregation_min_valid_fraction=0.5,
         logs_verbosity="SILENT",
     )
 
@@ -467,3 +469,53 @@ def test_standard_variables_define_the_daily_aggregation() -> None:
     assert Vars.TAS_MIN.daily_aggregation == "min"
     assert Vars.TAS.daily_aggregation == "mean"
     assert Vars.PR.daily_aggregation is None
+
+
+@pytest.mark.parametrize("alias", ["daily", "day", "days", "d", "D", "Daily"])
+def test_daily_aliases_of_the_aggregation_frequency(alias) -> None:
+    ds = _tas_dataset()
+    expected = icclim.index(
+        index_name="TG", in_files=ds, slice_mode="month", logs_verbosity="SILENT"
+    )
+
+    actual = icclim.index(
+        index_name="TG", in_files=ds, slice_mode="month",
+        aggregation_frequency=alias, logs_verbosity="SILENT",
+    )
+
+    np.testing.assert_array_equal(actual.TG.values, expected.TG.values)
+
+
+@pytest.mark.parametrize("value", ["native", "6h", "hourly"])
+def test_a_standard_index_names_the_accepted_frequencies(value) -> None:
+    with pytest.raises(InvalidIcclimArgumentError) as err:
+        icclim.index(
+            index_name="TG", in_files=_tas_dataset(),
+            aggregation_frequency=value, logs_verbosity="SILENT",
+        )
+
+    assert "'daily'" in err.value.args[0]
+    assert "'timestep'" in err.value.args[0]
+
+
+def test_timestep_keeps_the_guard_of_an_index_that_is_not_capable() -> None:
+    time = pd.date_range("2000-01-01", periods=8 * 40, freq="3h")
+    ds = xr.Dataset(
+        {"pr": xr.DataArray(np.ones(len(time)), dims="time", coords={"time": time},
+                            attrs={"units": "mm/day"})}
+    )
+
+    with pytest.raises(InvalidIcclimArgumentError, match="Aggregate the data"):
+        icclim.index(
+            index_name="PRCPTOT", in_files=ds, aggregation_frequency="timestep",
+            logs_verbosity="SILENT",
+        )
+
+
+def test_timestep_for_an_unguarded_standard_index_keeps_the_time_steps() -> None:
+    result = icclim.index(
+        index_name="TG", in_files=_tas_dataset(), slice_mode="month",
+        aggregation_frequency="timestep", logs_verbosity="SILENT",
+    )
+
+    np.testing.assert_allclose(result.TG.values.item(), 3.5)  # mean of the steps

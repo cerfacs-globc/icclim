@@ -24,18 +24,18 @@ Unreleased
       change it. The aggregation is recorded in the ``history`` attribute and in the
       provenance.
    -  To keep the time steps (the previous behaviour), pass the new keyword-only argument
-      ``subdaily_target_frequency="native"``. For a standard index it still raises for
+      ``aggregation_frequency="timestep"``. For a standard index it still raises for
       the indices that are guarded against sub-daily input. A generic index also accepts
-      a fixed target frequency such as ``"6h"`` and the new ``subdaily_aggregation``
+      a fixed target frequency such as ``"6h"`` and the new ``aggregation_method``
       (``"max"``, ``"min"``, ``"mean"``, ``"sum"``), which is required to aggregate a
       variable that has no standard aggregation.
    -  A day with a missing time step is missing by default. The new keyword-only
-      ``subdaily_min_valid_fraction`` (default 1) sets the minimum fraction of valid steps
+      ``aggregation_min_valid_fraction`` (default 1) sets the minimum fraction of valid steps
       of a day. Percentile thresholds and base periods are computed from the daily
       values, per day of year.
    -  A generic index on a variable that is not a temperature variable (precipitation,
       wind, sunshine, humidity...) is not changed yet: it keeps computing on the time
-      steps unless ``subdaily_aggregation`` is given. Their standard aggregation comes
+      steps unless ``aggregation_method`` is given. Their standard aggregation comes
       later.
    -  The 16 indices that use the temperature variables only and were guarded against
       sub-daily input (TG90p, TN90p, TX90p, TG10p, TN10p, TX10p, WSDI, CSDI, HI, BEDD,

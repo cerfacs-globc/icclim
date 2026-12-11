@@ -114,7 +114,8 @@ def tg(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean of daily mean temperature.
 
@@ -164,12 +165,24 @@ def tg(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -261,7 +274,8 @@ def tg(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -282,7 +296,8 @@ def tn(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean of daily minimum temperature.
 
@@ -332,12 +347,24 @@ def tn(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -429,7 +456,8 @@ def tn(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -450,7 +478,8 @@ def tx(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean of daily maximum temperature.
 
@@ -500,12 +529,24 @@ def tx(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -597,7 +638,8 @@ def tx(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -618,7 +660,8 @@ def dtr(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean Diurnal Temperature Range.
 
@@ -676,12 +719,24 @@ def dtr(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -773,7 +828,8 @@ def dtr(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -794,7 +850,8 @@ def etr(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Intra-period extreme temperature range.
 
@@ -853,12 +910,24 @@ def etr(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -950,7 +1019,8 @@ def etr(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -971,7 +1041,8 @@ def vdtr(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean day-to-day variation in Diurnal Temperature Range, using only differences within each output period and dividing by the number of valid differences (not the ATBD's number of days in the period).
 
@@ -1021,12 +1092,24 @@ def vdtr(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1118,7 +1201,8 @@ def vdtr(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -1139,7 +1223,8 @@ def su(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of Summer Days (Tmax > 25C).
 
@@ -1189,12 +1274,24 @@ def su(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1286,7 +1383,8 @@ def su(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="> 25 degree_Celsius",
         ),
@@ -1310,7 +1408,8 @@ def tr(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of Tropical Nights (Tmin > 20C).
 
@@ -1360,12 +1459,24 @@ def tr(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1457,7 +1568,8 @@ def tr(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="> 20 degree_Celsius",
         ),
@@ -1486,7 +1598,8 @@ def wsdi(
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
     split_runs_at_period_boundary: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Warm-spell duration index (days).
 
@@ -1552,12 +1665,24 @@ def wsdi(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1688,7 +1813,8 @@ def wsdi(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         split_runs_at_period_boundary=split_runs_at_period_boundary,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="> 90 doy_per",
             doy_window_width=5,
@@ -1720,7 +1846,8 @@ def tg90p(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days when Tmean > 90th percentile.
 
@@ -1786,12 +1913,24 @@ def tg90p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -1897,7 +2036,8 @@ def tg90p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="> 90 doy_per",
             doy_window_width=5,
@@ -1929,7 +2069,8 @@ def tn90p(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days when Tmin > 90th percentile.
 
@@ -1995,12 +2136,24 @@ def tn90p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2106,7 +2259,8 @@ def tn90p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="> 90 doy_per",
             doy_window_width=5,
@@ -2138,7 +2292,8 @@ def tx90p(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days when Tmax > 90th daily percentile.
 
@@ -2204,12 +2359,24 @@ def tx90p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2315,7 +2482,8 @@ def tx90p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="> 90 doy_per",
             doy_window_width=5,
@@ -2343,7 +2511,8 @@ def txx(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum daily maximum temperature.
 
@@ -2393,12 +2562,24 @@ def txx(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2490,7 +2671,8 @@ def txx(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -2511,7 +2693,8 @@ def tnx(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum daily minimum temperature.
 
@@ -2561,12 +2744,24 @@ def tnx(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2658,7 +2853,8 @@ def tnx(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -2680,7 +2876,8 @@ def csu(
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
     split_runs_at_period_boundary: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum number of consecutive summer days (Tmax >25 C).
 
@@ -2743,12 +2940,24 @@ def csu(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -2865,7 +3074,8 @@ def csu(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         split_runs_at_period_boundary=split_runs_at_period_boundary,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="> 25 degree_Celsius",
         ),
@@ -2889,7 +3099,8 @@ def gd4(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Growing degree days (sum of Tmean > 4 C).
 
@@ -2939,12 +3150,24 @@ def gd4(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3036,7 +3259,8 @@ def gd4(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="4 degree_Celsius",
         ),
@@ -3060,7 +3284,8 @@ def fd(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of Frost Days (Tmin < 0C).
 
@@ -3110,12 +3335,24 @@ def fd(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3207,7 +3444,8 @@ def fd(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="< 0 degree_Celsius",
         ),
@@ -3232,7 +3470,8 @@ def cfd(
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
     split_runs_at_period_boundary: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum number of consecutive frost days (Tmin < 0 C).
 
@@ -3295,12 +3534,24 @@ def cfd(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3417,7 +3668,8 @@ def cfd(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         split_runs_at_period_boundary=split_runs_at_period_boundary,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="< 0 degree_Celsius",
         ),
@@ -3441,7 +3693,8 @@ def hd17(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Heating degree days (sum of Tmean < 17 C).
 
@@ -3491,12 +3744,24 @@ def hd17(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3588,7 +3853,8 @@ def hd17(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="17 degree_Celsius",
         ),
@@ -3612,7 +3878,8 @@ def id(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of sharp Ice Days (Tmax < 0C).
 
@@ -3662,12 +3929,24 @@ def id(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3759,7 +4038,8 @@ def id(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="< 0 degree_Celsius",
         ),
@@ -3787,7 +4067,8 @@ def tg10p(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days when Tmean < 10th percentile.
 
@@ -3853,12 +4134,24 @@ def tg10p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -3964,7 +4257,8 @@ def tg10p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="< 10 doy_per",
             doy_window_width=5,
@@ -3996,7 +4290,8 @@ def tn10p(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days when Tmin < 10th percentile.
 
@@ -4062,12 +4357,24 @@ def tn10p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -4173,7 +4480,8 @@ def tn10p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="< 10 doy_per",
             doy_window_width=5,
@@ -4205,7 +4513,8 @@ def tx10p(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days when Tmax < 10th percentile.
 
@@ -4271,12 +4580,24 @@ def tx10p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -4382,7 +4703,8 @@ def tx10p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="< 10 doy_per",
             doy_window_width=5,
@@ -4410,7 +4732,8 @@ def txn(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Minimum daily maximum temperature.
 
@@ -4460,12 +4783,24 @@ def txn(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -4557,7 +4892,8 @@ def txn(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -4578,7 +4914,8 @@ def tnn(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Minimum daily minimum temperature.
 
@@ -4628,12 +4965,24 @@ def tnn(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -4725,7 +5074,8 @@ def tnn(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="degree_Celsius",
     )
 
@@ -4751,7 +5101,8 @@ def csdi(
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
     split_runs_at_period_boundary: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Cold-spell duration index (days).
 
@@ -4817,12 +5168,24 @@ def csdi(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -4953,7 +5316,8 @@ def csdi(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         split_runs_at_period_boundary=split_runs_at_period_boundary,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="< 10 doy_per",
             doy_window_width=5,
@@ -4982,7 +5346,8 @@ def cdd(
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
     split_runs_at_period_boundary: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum consecutive dry days (Precip < 1mm).
 
@@ -5045,12 +5410,24 @@ def cdd(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -5167,7 +5544,8 @@ def cdd(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         split_runs_at_period_boundary=split_runs_at_period_boundary,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="< 1 mm/day",
         ),
@@ -5191,7 +5569,8 @@ def prcptot(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Total precipitation during Wet Days.
 
@@ -5241,12 +5620,24 @@ def prcptot(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -5338,7 +5729,8 @@ def prcptot(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query=">= 1 mm/day",
         ),
@@ -5362,7 +5754,8 @@ def rr1(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of Wet Days (precip >= 1 mm).
 
@@ -5412,12 +5805,24 @@ def rr1(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -5509,7 +5914,8 @@ def rr1(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query=">= 1 mm/day",
         ),
@@ -5533,7 +5939,8 @@ def sdii(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Average precipitation during Wet Days (SDII).
 
@@ -5583,12 +5990,24 @@ def sdii(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -5680,7 +6099,8 @@ def sdii(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query=">= 1 mm/day",
         ),
@@ -5705,7 +6125,8 @@ def cwd(
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
     split_runs_at_period_boundary: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum consecutive wet days (Precip >= 1mm).
 
@@ -5768,12 +6189,24 @@ def cwd(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -5890,7 +6323,8 @@ def cwd(
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
         split_runs_at_period_boundary=split_runs_at_period_boundary,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query=">= 1 mm/day",
         ),
@@ -5914,7 +6348,8 @@ def rr(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Precipitation sum (mm).
 
@@ -5964,12 +6399,24 @@ def rr(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -6061,7 +6508,8 @@ def rr(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="mm",
     )
 
@@ -6082,7 +6530,8 @@ def r10mm(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of heavy precipitation days (Precip >=10mm).
 
@@ -6132,12 +6581,24 @@ def r10mm(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -6229,7 +6690,8 @@ def r10mm(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query=">= 10 mm/day",
         ),
@@ -6253,7 +6715,8 @@ def r20mm(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of very heavy precipitation days (Precip >= 20mm).
 
@@ -6303,12 +6766,24 @@ def r20mm(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -6400,7 +6875,8 @@ def r20mm(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query=">= 20 mm/day",
         ),
@@ -6424,7 +6900,8 @@ def rx1day(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum 1-day total precipitation.
 
@@ -6474,12 +6951,24 @@ def rx1day(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -6571,7 +7060,8 @@ def rx1day(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="mm/day",
     )
 
@@ -6592,7 +7082,8 @@ def rx5day(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum 5-day total precipitation.
 
@@ -6642,12 +7133,24 @@ def rx5day(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -6739,7 +7242,8 @@ def rx5day(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="mm",
     )
 
@@ -6764,7 +7268,8 @@ def r75p(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with RR > 75th percentile of daily amounts (moderate wet days).
 
@@ -6830,12 +7335,24 @@ def r75p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -6941,7 +7458,8 @@ def r75p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="day",
     )
 
@@ -6966,7 +7484,8 @@ def r75ptot(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Precipitation fraction due to moderate wet days (> 75th percentile).
 
@@ -7032,12 +7551,24 @@ def r75ptot(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -7143,7 +7674,8 @@ def r75ptot(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="%",
     )
 
@@ -7168,7 +7700,8 @@ def r95p(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with RR > 95th percentile of daily amounts (very wet days).
 
@@ -7234,12 +7767,24 @@ def r95p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -7345,7 +7890,8 @@ def r95p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="day",
     )
 
@@ -7370,7 +7916,8 @@ def r95ptot(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Precipitation fraction due to very wet days (> 95th percentile).
 
@@ -7436,12 +7983,24 @@ def r95ptot(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -7547,7 +8106,8 @@ def r95ptot(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="%",
     )
 
@@ -7572,7 +8132,8 @@ def r99p(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with RR > 99th percentile of daily amounts (extremely wet days).
 
@@ -7638,12 +8199,24 @@ def r99p(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -7749,7 +8322,8 @@ def r99p(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="day",
     )
 
@@ -7774,7 +8348,8 @@ def r99ptot(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Precipitation fraction due to extremely wet days (> 99th percentile).
 
@@ -7840,12 +8415,24 @@ def r99ptot(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -7951,7 +8538,8 @@ def r99ptot(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="%",
     )
 
@@ -7972,7 +8560,8 @@ def sd(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean of daily snow depth.
 
@@ -8022,12 +8611,24 @@ def sd(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -8119,7 +8720,8 @@ def sd(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="cm",
     )
 
@@ -8140,7 +8742,8 @@ def sd1(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Snow days (SD >= 1 cm).
 
@@ -8190,12 +8793,24 @@ def sd1(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -8287,7 +8902,8 @@ def sd1(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query=">= 1 cm",
         ),
@@ -8311,7 +8927,8 @@ def sd5cm(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of days with snow depth >= 5 cm.
 
@@ -8361,12 +8978,24 @@ def sd5cm(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -8458,7 +9087,8 @@ def sd5cm(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query=">= 5 cm",
         ),
@@ -8482,7 +9112,8 @@ def sd50cm(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Number of days with snow depth >= 50 cm.
 
@@ -8532,12 +9163,24 @@ def sd50cm(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -8629,7 +9272,8 @@ def sd50cm(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query=">= 50 cm",
         ),
@@ -8657,7 +9301,8 @@ def cd(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with TG < 25th percentile of daily mean temperature and RR < 25th percentile of wet-day precipitation (RR >= 1 mm) (cold/dry days).
 
@@ -8733,12 +9378,24 @@ def cd(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -8844,7 +9501,8 @@ def cd(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=[
         build_threshold(
             query="< 25 doy_per",
@@ -8882,7 +9540,8 @@ def cw(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with TG < 25th percentile of daily mean temperature and RR > 75th percentile of wet-day precipitation (RR >= 1 mm) (cold/wet days).
 
@@ -8958,12 +9617,24 @@ def cw(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -9069,7 +9740,8 @@ def cw(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=[
         build_threshold(
             query="< 25 doy_per",
@@ -9107,7 +9779,8 @@ def wd(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with TG > 75th percentile of daily mean temperature and RR < 25th percentile of wet-day precipitation (RR >= 1 mm) (warm/dry days).
 
@@ -9183,12 +9856,24 @@ def wd(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -9294,7 +9979,8 @@ def wd(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=[
         build_threshold(
             query="> 75 doy_per",
@@ -9332,7 +10018,8 @@ def ww(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with TG > 75th percentile of daily mean temperature and RR > 75th percentile of wet-day precipitation (RR >= 1 mm) (warm/wet days).
 
@@ -9408,12 +10095,24 @@ def ww(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -9519,7 +10218,8 @@ def ww(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=[
         build_threshold(
             query="> 75 doy_per",
@@ -9553,7 +10253,8 @@ def fxx(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Maximum value of daily maximum wind gust.
 
@@ -9603,12 +10304,24 @@ def fxx(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -9700,7 +10413,8 @@ def fxx(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="m s-1",
     )
 
@@ -9721,7 +10435,8 @@ def fg6bft(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with daily averaged wind ≥ 6 Bft (10.8 m s-1).
 
@@ -9771,12 +10486,24 @@ def fg6bft(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -9868,7 +10595,8 @@ def fg6bft(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query=">= 10.8 m s-1",
         ),
@@ -9892,7 +10620,8 @@ def fgcalm(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Calm days, days with daily averaged wind <= 2 m s-1.
 
@@ -9942,12 +10671,24 @@ def fgcalm(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -10039,7 +10780,8 @@ def fgcalm(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="<= 2 m s-1",
         ),
@@ -10063,7 +10805,8 @@ def fg(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean of daily mean wind strength.
 
@@ -10113,12 +10856,24 @@ def fg(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -10210,7 +10965,8 @@ def fg(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="m s-1",
     )
 
@@ -10231,7 +10987,8 @@ def ddnorth(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with northerly winds (DD > 315° or DD ≤ 45°).
 
@@ -10281,12 +11038,24 @@ def ddnorth(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -10378,7 +11147,8 @@ def ddnorth(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="> 315 degree OR <= 45 degree",
         ),
@@ -10402,7 +11172,8 @@ def ddeast(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with easterly winds (45° < DD <= 135°).
 
@@ -10452,12 +11223,24 @@ def ddeast(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -10549,7 +11332,8 @@ def ddeast(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="> 45 degree AND <= 135 degree",
         ),
@@ -10573,7 +11357,8 @@ def ddsouth(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with southerly winds (135° < DD <= 225°).
 
@@ -10623,12 +11408,24 @@ def ddsouth(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -10720,7 +11517,8 @@ def ddsouth(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="> 135 degree AND <= 225 degree",
         ),
@@ -10744,7 +11542,8 @@ def ddwest(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Days with westerly winds (225° < DD <= 315°).
 
@@ -10794,12 +11593,24 @@ def ddwest(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -10891,7 +11702,8 @@ def ddwest(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         threshold=build_threshold(
             query="> 225 degree AND <= 315 degree",
         ),
@@ -10915,7 +11727,8 @@ def gsl(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Growing season length.
 
@@ -10965,12 +11778,24 @@ def gsl(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -11062,7 +11887,8 @@ def gsl(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="day",
     )
 
@@ -11084,7 +11910,8 @@ def spi6(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """6-Month Standardized Precipitation Index.
 
@@ -11150,12 +11977,24 @@ def spi6(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -11248,7 +12087,8 @@ def spi6(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="",
     )
 
@@ -11270,7 +12110,8 @@ def spi3(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """3-Month Standardized Precipitation Index.
 
@@ -11336,12 +12177,24 @@ def spi3(
         bootstrapped.
         #. to compute a reference period for indices such as difference_of_mean
         (that is, an anomaly) if a single variable is given in input.
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -11434,7 +12287,8 @@ def spi3(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="",
     )
 
@@ -11455,7 +12309,8 @@ def pp(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean of daily sea level pressure (hPa).
 
@@ -11505,12 +12360,24 @@ def pp(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -11602,7 +12469,8 @@ def pp(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="hPa",
     )
 
@@ -11623,7 +12491,8 @@ def ss(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Sunshine duration (hours).
 
@@ -11673,12 +12542,24 @@ def ss(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -11770,7 +12651,8 @@ def ss(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="hours",
     )
 
@@ -11791,7 +12673,8 @@ def rh(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Mean of daily relative humidity (%).
 
@@ -11841,12 +12724,24 @@ def rh(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -11938,7 +12833,8 @@ def rh(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="%",
     )
 
@@ -11959,7 +12855,8 @@ def hi(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Huglin Index (degree_Celsius day): sum from 1 April to 30 September of ((TG - 10) + (TX - 10)) / 2 * K, K being the daylength coefficient of the latitude (1.00 up to 40 N, 1.02 up to 42 N, 1.03 up to 44 N, 1.04 up to 46 N, 1.05 up to 48 N and 1.06 up to 50 N; each band includes its upper boundary). The index is defined for the northern hemisphere only: the result is missing at latitudes below 0 (southern hemisphere) and above 50 degrees north.
 
@@ -12009,12 +12906,24 @@ def hi(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -12106,7 +13015,8 @@ def hi(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="degree_Celsius day",
     )
 
@@ -12127,7 +13037,8 @@ def bedd(
     completeness: CompletenessLike = None,
     allow_missing_periods: bool | None = None,
     allow_partial_final_period: bool = False,
-    subdaily_min_valid_fraction: float = 1.0,
+    aggregation_frequency: str | None = "daily",
+    aggregation_min_valid_fraction: float = 1.0,
 ) -> Dataset:
     """Biologically Effective Degree Days (degree_Celsius day): sum from 1 April to 30 September of min(max((TX + TN) / 2 - 10, 0), 9).
 
@@ -12177,12 +13088,24 @@ def bedd(
         If the input ``in_files`` is a ``Dataset``, ``out_file`` field is ignored.
         Use the function returned value instead to retrieve the computed value.
         If ``out_file`` already exists, icclim will overwrite it!
-    subdaily_min_valid_fraction : float, default=1.0
-        ``optional`` Only for sub-daily input that is reduced to daily values. The
-        minimum fraction of valid (not missing) time steps that a day must have to
-        give a daily value, between 0 (exclusive) and 1. Default 1.0: a day with a
-        missing time step is missing (NaN). For example ``0.75`` accepts a day with at
-        least 6 valid steps out of 8 (3-hourly input).
+    aggregation_frequency : str | None
+        ``optional`` Only for input with a time step finer than one day. The frequency
+        the input is reduced to before the index is computed. ``"daily"`` (default,
+        also ``"day"``, ``"days"``, ``"d"``): one value per UTC calendar day, which is
+        what the ECA&D and DCSC indices are defined on; a warning tells that the input
+        was aggregated. ``"timestep"``: keep the time step of the data, without
+        aggregation (the behaviour before icclim 7.6; a standard index that is not
+        sub-daily capable then still raises its error). A standard index accepts only
+        these two values. A generic index also accepts a multiple of the time step,
+        such as ``"6h"``; it then needs ``aggregation_method`` for a variable that has
+        no standard aggregation. This argument is unrelated to the WMO completeness
+        profile. See :ref:`sub_daily_input`.
+    aggregation_min_valid_fraction : float, default=1.0
+        ``optional`` Only for sub-daily input that is reduced. The minimum fraction of
+        valid (not missing) time steps that a period must have to give a value, between
+        0 (exclusive) and 1. Default 1.0: a day with a missing time step is missing
+        (NaN). For example ``0.75`` accepts a day with at least 6 valid steps out of 8
+        (3-hourly input).
     bootstrap : bool | None
         ``optional`` Override bootstrap behavior for day-of-year percentile thresholds.
         Use ``None`` (default) to rely on icclim's overlap-based bootstrap logic,
@@ -12274,6 +13197,7 @@ def bedd(
         completeness=completeness,
         allow_missing_periods=allow_missing_periods,
         allow_partial_final_period=allow_partial_final_period,
-        subdaily_min_valid_fraction=subdaily_min_valid_fraction,
+        aggregation_frequency=aggregation_frequency,
+        aggregation_min_valid_fraction=aggregation_min_valid_fraction,
         out_unit="degree_Celsius day",
     )

@@ -153,9 +153,9 @@ time step, the aggregation and the arguments that change it.
 -  The daily mean temperature is the mean of the steps. This differs from the ECA&D
    ATBD, which builds it as ``(TX + TN) / 2``.
 -  A day that has a missing time step (a NaN value, or a time step absent from the time
-   axis) is missing (NaN) by default. ``subdaily_min_valid_fraction`` (between 0 excluded
+   axis) is missing (NaN) by default. ``aggregation_min_valid_fraction`` (between 0 excluded
    and 1, default 1) is the minimum fraction of the steps of a day that must be valid to
-   give a daily value: with 3-hourly data, ``subdaily_min_valid_fraction=0.75`` accepts a
+   give a daily value: with 3-hourly data, ``aggregation_min_valid_fraction=0.75`` accepts a
    day with at least 6 valid steps out of 8, and the daily value is computed from the
    valid steps.
 -  Percentile thresholds and base periods are computed after the reduction, from the
@@ -168,21 +168,28 @@ time step, the aggregation and the arguments that change it.
    capable raise an ``InvalidIcclimArgumentError`` that asks to aggregate the data to
    daily first, and a generic index on such a variable is left on its time steps.
 
-Two keyword-only arguments of ``icclim.index`` and of the index functions change the
-aggregation, because the target frequency and the function are independent choices:
+Three keyword-only arguments of ``icclim.index`` and of the index functions change the
+aggregation. The frequency and the method are independent choices, hence two arguments;
+the third one is the missing-step rule. These ``aggregation*`` arguments are unrelated to
+the WMO completeness profile (``wmo_aggregation``).
 
-``subdaily_target_frequency``
-   ``"1D"`` (default): daily values. ``"native"``: keep the time step. The result is
+``aggregation_frequency``
+   ``"daily"`` (default, also ``"day"``, ``"days"``, ``"d"``): daily values.
+   ``"timestep"``: keep the time step of the data, without aggregation. The result is
    then what icclim gave before the aggregation existed, for example the counts of a
    generic index in hours of the time step, not in days. A standard index that is not
-   sub-daily capable raises its error. A generic index also accepts a fixed frequency
-   that is a multiple of the time step, such as ``"6h"``.
+   sub-daily capable still raises its error with ``"timestep"``. A standard index
+   accepts only these two values; a generic index also accepts a multiple of the time
+   step, such as ``"6h"``.
 
-``subdaily_aggregation``
+``aggregation_method``
    ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. By default the aggregation of the
    standard variable. Only a generic index accepts another function than the one of the
    standard variable, and it is the only way to aggregate a variable that has no
    standard aggregation yet.
+
+``aggregation_min_valid_fraction``
+   Minimum fraction of valid steps of a day, default 1.0 (see above).
 
 .. code-block:: python
 
@@ -198,7 +205,7 @@ aggregation, because the target frequency and the function are independent choic
             in_files="hourly_tasmax.nc",
             var_name="tasmax",
             threshold=">= 25 degC",
-            subdaily_target_frequency="native",
+            aggregation_frequency="timestep",
         )
 
 .. _slice_mode:

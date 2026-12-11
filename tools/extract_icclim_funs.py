@@ -202,7 +202,7 @@ STANDARD_INDEX_POP_ARGS = (
         "rolling_window_width",
         "sampling_method",
         # the aggregation of a standard index is defined by its standard variables
-        "subdaily_aggregation",
+        "aggregation_method",
     ]
 )
 

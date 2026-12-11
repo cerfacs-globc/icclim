@@ -193,8 +193,8 @@ def describe_climate_variable(climate_var: ClimateVariable) -> dict[str, Any]:
         else None,
         "threshold": describe_threshold(climate_var.threshold),
     }
-    if climate_var.subdaily_aggregation is not None:
-        description["subdaily_aggregation"] = climate_var.subdaily_aggregation.to_dict()
+    if climate_var.aggregation_plan is not None:
+        description["aggregation"] = climate_var.aggregation_plan.to_dict()
     return description
 
 

@@ -20,18 +20,18 @@ if TYPE_CHECKING:
     from xarray import DataArray
 
 DAILY_AGGREGATIONS = ("max", "min", "mean", "sum")
-NATIVE = "native"
+TIMESTEP = "timestep"
 _ONE_DAY = pd.Timedelta("1D")
 
 
-def validate_subdaily_aggregation(how: str | None) -> str | None:
+def validate_aggregation_method(how: str | None) -> str | None:
     """Return the normalized aggregation name or raise if it is unknown."""
     if how is None:
         return None
     normalized = str(how).lower()
     if normalized not in DAILY_AGGREGATIONS:
         msg = (
-            f"[icclim] Unknown subdaily_aggregation '{how}'. Expected one of"
+            f"[icclim] Unknown aggregation_method '{how}'. Expected one of"
             f" {', '.join(repr(x) for x in DAILY_AGGREGATIONS)}."
         )
         raise InvalidIcclimArgumentError(msg)
@@ -42,7 +42,7 @@ def validate_min_valid_fraction(fraction: float) -> float:
     """Return the fraction or raise if it is not in ]0, 1]."""
     if not 0 < fraction <= 1:
         msg = (
-            "[icclim] subdaily_min_valid_fraction must be in ]0, 1], got"
+            "[icclim] aggregation_min_valid_fraction must be in ]0, 1], got"
             f" {fraction!r}."
         )
         raise InvalidIcclimArgumentError(msg)
@@ -104,7 +104,7 @@ class AggregationPlan:
         """One line for the warning, the history and the provenance."""
         return (
             f"{self.variable or 'variable'}: {self.source_step} steps aggregated to"
-            f" {self.target_frequency} with '{self.how}'"
+            f" {self.target_frequency} with method '{self.how}'"
             f" (minimum valid fraction {self.min_valid_fraction:g})"
         )
 
@@ -112,17 +112,21 @@ class AggregationPlan:
         """Structured form for the provenance."""
         return {
             "variable": self.variable,
-            "function": self.how,
+            "method": self.how,
             "source_time_step": self.source_step,
-            "target_frequency": self.target_frequency,
+            "frequency": self.target_frequency,
             "min_valid_fraction": self.min_valid_fraction,
         }
 
 
 def is_daily_target(freq: str | None) -> bool:
-    """Whether ``freq`` is one day (``D``, ``1D``, ``24h``...)."""
+    """Whether ``freq`` is the daily frequency (``daily``, ``day``, ``D``, ``24h``...)."""
     if freq is None:
         return False
+    from icclim.frequency import FrequencyRegistry  # noqa: PLC0415
+
+    if freq.strip().lower() in FrequencyRegistry.DAY.accepted_values:
+        return True
     try:
         return pd.Timedelta(freq if freq[0].isdigit() else f"1{freq}") == _ONE_DAY
     except ValueError:
@@ -130,12 +134,15 @@ def is_daily_target(freq: str | None) -> bool:
 
 
 def _target_timedelta(freq: str) -> pd.Timedelta:
+    if is_daily_target(freq):
+        return _ONE_DAY
     try:
         step = pd.Timedelta(freq if freq[0].isdigit() else f"1{freq}")
     except ValueError as err:
         msg = (
-            f"[icclim] Unknown subdaily_target_frequency '{freq}'. Expected 'native',"
-            " '1D' or a fixed frequency such as '6h'."
+            f"[icclim] Unknown aggregation_frequency '{freq}'. Expected 'daily',"
+            " 'timestep' or (generic indices only) a multiple of the time step such as"
+            " '6h'."
         )
         raise InvalidIcclimArgumentError(msg) from err
     return step
@@ -144,7 +151,7 @@ def _target_timedelta(freq: str) -> pd.Timedelta:
 def aggregate_to_frequency(
     da: DataArray,
     how: str,
-    target_frequency: str = "1D",
+    target_frequency: str = "daily",
     min_valid_fraction: float = 1.0,
 ) -> DataArray:
     """
@@ -157,7 +164,7 @@ def aggregate_to_frequency(
     how : str
         ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``.
     target_frequency : str
-        A fixed frequency that is a multiple of the time step, ``"1D"`` for the UTC
+        A fixed frequency that is a multiple of the time step, ``"daily"`` for the UTC
         calendar day.
     min_valid_fraction : float
         A period with fewer than ``ceil(min_valid_fraction * steps_per_period)`` valid
@@ -203,7 +210,7 @@ def aggregate_to_daily(
     da: DataArray, how: str, min_valid_fraction: float = 1.0
 ) -> DataArray:
     """Reduce sub-daily data to one value per UTC calendar day, lazily."""
-    return aggregate_to_frequency(da, how, "1D", min_valid_fraction)
+    return aggregate_to_frequency(da, how, "daily", min_valid_fraction)
 
 
 def aggregate_with_plan(da: DataArray, plan: AggregationPlan | None) -> DataArray:
@@ -230,6 +237,6 @@ __all__ = [
     "is_daily_target",
     "is_subdaily_data",
     "steps_per_day",
-    "validate_subdaily_aggregation",
+    "validate_aggregation_method",
     "validate_min_valid_fraction",
 ]
