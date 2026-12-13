@@ -1089,11 +1089,12 @@ def test_deficit_compiled_bootstrap_applies_threshold_min_value(
 
 @pytest.mark.parametrize("slice_mode", ["year", "month"])
 @pytest.mark.parametrize("chunked", [False, True])
-def test_excess_compiled_bootstrap_applies_threshold_min_value(
+def test_excess_compiled_bootstrap_is_unchanged_with_threshold_floor(
     monkeypatch: pytest.MonkeyPatch,
     slice_mode: str,
     chunked: bool,
 ) -> None:
+    # The deficit fix must preserve excess, which already clips dry-day values to zero.
     time = xr.date_range("1990-01-01", "1996-12-31", freq="D")
     values = np.zeros(len(time), dtype=np.float64)
     in_base = (time.year >= 1993) & (time.year <= 1995)
@@ -1152,6 +1153,7 @@ def test_excess_and_deficit_compiled_bootstrap_float32_with_floor(
     slice_mode: str,
     chunked: bool,
 ) -> None:
+    # The excess cases check that the deficit fix preserves excess results.
     time = xr.date_range("1990-01-01", "1996-12-31", freq="D")
     rng = np.random.default_rng(42)
     wet = rng.random(len(time)) > 0.45
