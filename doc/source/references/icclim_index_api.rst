@@ -117,6 +117,99 @@ But the percentiles will not be bootstrapped.
 
   Percentiles can be saved with ``save_percentile`` parameter of icclim.index.
 
+.. _sub_daily_input:
+
+Sub-daily input
+===============
+
+The ECA&D and DCSC indices are defined on daily values. When the time step of the input
+is finer than one day (for example hourly or 3-hourly data) and the variable has a known
+aggregation, icclim first reduces the variable to one value per calendar day, then
+computes the index on these daily values exactly as it does for daily input. For the
+indices that are computed from temperature variables only, the result is the same
+whether the input is daily or sub-daily. icclim emits one warning per call that names the
+time step, the aggregation and the arguments that change it.
+
+.. list-table:: Reduction of the sub-daily values of a day
+   :header-rows: 1
+
+   * - Variable
+     - Daily value
+   * - ``tasmax`` (maximum air temperature)
+     - maximum of the steps
+   * - ``tasmin`` (minimum air temperature)
+     - minimum of the steps
+   * - ``tas`` (mean air temperature)
+     - mean of the steps
+
+-  The day is the UTC calendar day, from 00:00 included to 24:00 excluded of the time
+   axis of the data, and the daily values are labelled at 00:00. The number of steps in a
+   day is derived from the time step of the data, which must divide one day evenly.
+-  Sub-daily ``tasmax`` and ``tasmin`` values are interpreted as the maximum and the
+   minimum of the temperature within each time step (a ``cell_methods`` of
+   ``time: maximum`` and ``time: minimum``). An hourly instantaneous temperature is not a
+   ``tasmax``: the variable must be a ``tasmax`` or ``tasmin`` variable for icclim to take
+   the maximum or the minimum of its steps.
+-  The daily mean temperature is the mean of the steps. This differs from the ECA&D
+   ATBD, which builds it as ``(TX + TN) / 2``.
+-  A day that has a missing time step (a NaN value, or a time step absent from the time
+   axis) is missing (NaN) by default. ``aggregation_min_valid_fraction`` (between 0 excluded
+   and 1, default 1) is the minimum fraction of the steps of a day that must be valid to
+   give a daily value: with 3-hourly data, ``aggregation_min_valid_fraction=0.75`` accepts a
+   day with at least 6 valid steps out of 8, and the daily value is computed from the
+   valid steps.
+-  Percentile thresholds and base periods are computed after the reduction, from the
+   daily values, per day of year as for daily input (also for a reference variable).
+-  The reduction is lazy: it works on dask arrays and does not load the data. The
+   optional package ``flox`` makes it much faster on large dask arrays and is recommended
+   for long hourly series.
+-  The aggregation is recorded in the ``history`` attribute of the result and in the
+   provenance file.
+-  Indices that also use other variables than the temperature (precipitation, wind,
+   sunshine, humidity...) do not have an aggregation yet. Those that are not sub-daily
+   capable raise an ``InvalidIcclimArgumentError`` that asks to aggregate the data to
+   daily first, and a generic index on such a variable is left on its time steps.
+
+Three keyword-only arguments of ``icclim.index`` and of the index functions change the
+aggregation. The frequency and the method are independent choices, hence two arguments;
+the third one is the missing-step rule. These ``aggregation*`` arguments are unrelated to
+the WMO completeness profile (``wmo_aggregation``).
+
+``aggregation_frequency``
+   ``"daily"`` (default, also ``"day"``, ``"days"``, ``"d"``): daily values.
+   ``"timestep"``: keep the time step of the data, without aggregation. The result is
+   then what icclim gave before the aggregation existed, for example the counts of a
+   generic index in hours of the time step, not in days. A standard index that is not
+   sub-daily capable still raises its error with ``"timestep"``. A standard index
+   accepts only these two values; a generic index also accepts a multiple of the time
+   step, such as ``"6h"``.
+
+``aggregation_method``
+   ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``. By default the aggregation of the
+   standard variable. Only a generic index accepts another function than the one of the
+   standard variable, and it is the only way to aggregate a variable that has no
+   standard aggregation yet.
+
+``aggregation_min_valid_fraction``
+   Minimum fraction of valid steps of a day, default 1.0 (see above).
+
+.. code-block:: python
+
+        # daily maximum of the hourly values, then the count of days
+        icclim.generic.count_occurrences(
+            in_files="hourly_tasmax.nc",
+            var_name="tasmax",
+            threshold=">= 25 degC",
+        )
+
+        # the number of hours instead
+        icclim.generic.count_occurrences(
+            in_files="hourly_tasmax.nc",
+            var_name="tasmax",
+            threshold=">= 25 degC",
+            aggregation_frequency="timestep",
+        )
+
 .. _slice_mode:
 
 ``slice_mode``

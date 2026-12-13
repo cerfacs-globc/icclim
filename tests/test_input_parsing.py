@@ -13,6 +13,7 @@ import icclim
 from icclim._core.constants import UNITS_KEY
 from icclim._core.input_parsing import (
     PercentileDataArray,
+    _drop_february_29_if_requested,
     _reduce_only_leap_years,
     build_reference_da,
     build_studied_data,
@@ -357,3 +358,36 @@ def test_build_studied_data_auto_chunks_eager_input() -> None:
     )
 
     assert result.chunks is not None
+
+
+@pytest.mark.parametrize("calendar", ["all_leap", "noleap", "standard"])
+def test_drop_february_29_converts_to_noleap(calendar: str) -> None:
+    time = xr.date_range("1999-12-01", "2004-03-30", freq="D", calendar=calendar)
+    data = xr.DataArray(
+        np.arange(time.size, dtype=float),
+        dims="time",
+        coords={"time": time},
+        name="tas",
+    )
+
+    result = _drop_february_29_if_requested(data, ignore_feb29th=True)
+
+    expected = data.convert_calendar("noleap")
+    xr.testing.assert_identical(result, expected)
+    assert result.time.dt.calendar == "noleap"
+    assert not (result.time.dt.is_leap_year & (result.time.dt.dayofyear == 366)).any()
+    unchanged = _drop_february_29_if_requested(data, ignore_feb29th=False)
+    xr.testing.assert_identical(unchanged, data)
+
+
+def test_drop_february_29_with_360_day_calendar_raises() -> None:
+    # Behaviour kept as is: xarray cannot convert a 360_day calendar to noleap
+    # without ``align_on``, so ``ignore_Feb29th=True`` fails for this calendar.
+    time = xr.date_range("1999-12-01", "2001-12-30", freq="D", calendar="360_day")
+    data = xr.DataArray(np.ones(time.size), dims="time", coords={"time": time})
+
+    with pytest.raises(ValueError, match="align_on"):
+        _drop_february_29_if_requested(data, ignore_feb29th=True)
+    xr.testing.assert_identical(
+        _drop_february_29_if_requested(data, ignore_feb29th=False), data
+    )

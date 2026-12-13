@@ -2815,6 +2815,9 @@ class TestIntegration:
     def test_tx90p__subdaily_input_matches_daily_result(
         self, subdaily_freq: str
     ) -> None:
+        # The sub-daily series is built from the daily one: the daily maximum is at
+        # the first step of each day and the other steps are 1 K lower, so that the
+        # daily maximum of the sub-daily series is the daily value (#407).
         daily = stub_tas(tas_value=27 + K2C).isel(time=slice(0, 365 * 3))
         steps_per_day = int(pd.Timedelta("1D") / pd.Timedelta(subdaily_freq))
         subdaily_time = pd.date_range(
@@ -2822,7 +2825,11 @@ class TestIntegration:
             periods=steps_per_day * daily.sizes["time"],
             freq=subdaily_freq,
         )
-        subdaily_values = np.repeat(daily.values, steps_per_day, axis=0)
+        profile = np.r_[0.0, -np.ones(steps_per_day - 1)].astype(daily.dtype)
+        subdaily_values = (
+            np.repeat(daily.values, steps_per_day, axis=0)
+            + profile[:, None, None][np.arange(subdaily_time.size) % steps_per_day]
+        )
         subdaily = xr.DataArray(
             subdaily_values,
             coords={"time": subdaily_time, "lat": daily.lat, "lon": daily.lon},
@@ -2831,23 +2838,14 @@ class TestIntegration:
             name=daily.name,
         )
 
-        daily_res = icclim.index(
-            index_name="tx90p",
-            in_files=daily,
-            doy_window_width=1,
-            time_range=("2042-01-01", "2044-12-31"),
-            base_period_time_range=("2042-01-01", "2043-12-31"),
-            out_file=self.OUTPUT_FILE,
-            slice_mode="month",
-        )
-        subdaily_res = icclim.index(
-            index_name="tx90p",
-            in_files=subdaily,
-            doy_window_width=1,
-            time_range=("2042-01-01", "2044-12-31"),
-            base_period_time_range=("2042-01-01", "2043-12-31"),
-            out_file=self.OUTPUT_FILE,
-            slice_mode="month",
-        )
+        kwargs = {
+            "index_name": "tx90p",
+            "time_range": ("2042-01-01", "2044-12-31"),
+            "base_period_time_range": ("2042-01-01", "2043-12-31"),
+            "out_file": self.OUTPUT_FILE,
+            "slice_mode": "month",
+        }
+        daily_res = icclim.index(in_files=daily, **kwargs)
+        subdaily_res = icclim.index(in_files=subdaily, **kwargs)
 
         np.testing.assert_allclose(subdaily_res.TX90p.values, daily_res.TX90p.values)

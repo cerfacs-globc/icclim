@@ -118,6 +118,11 @@ def bootstrap_func(  # noqa: C901, PLR0912
         chunking["time"] = -1
         da = da.chunk(chunking)
     overlap_da = da.sel(time=slice(*clim))
+    sample_years = per_da.attrs.get("bootstrap_sample_years")
+    if sample_years is not None:
+        # only_leap_years: the sample of the replicates is made of the leap years of the
+        # base period; its other years are handled like the years outside of it
+        overlap_da = overlap_da.sel(time=overlap_da.time.dt.year.isin(sample_years))
     if len(overlap_da.time) == len(da.time):
         msg = (
             "`bootstrap` is unnecessary when all years are overlapping between reference "

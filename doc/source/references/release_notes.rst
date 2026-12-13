@@ -18,6 +18,134 @@ Unreleased
    -  Now: the compiled path masks days below the floor before adding daily
       deficits, matching the reference and exact paths.
 
+-  [Behaviour change] Sub-daily input (a time step finer than one day, such as hourly or
+   3-hourly data) to the indices that use temperature variables (``tas``, ``tasmax``,
+   ``tasmin``) is now aggregated to daily values by default, for the ECA&D and DCSC
+   indices and for the generic indices (issue #407). First affected version: not
+   measured.
+
+   -  Before: the indices counted or averaged the time steps. For example SU on hourly
+      data counted hours, and a generic ``count_occurrences`` returned hours (or
+      3-hour steps) instead of days. Now the data are reduced to one value per UTC calendar
+      day first (``tasmax``: maximum of the steps, ``tasmin``: minimum, ``tas``: mean of
+      the steps), so the index gives the same result as for daily input, in days.
+      Sub-daily ``tasmax`` and ``tasmin`` values are interpreted as the maximum and the
+      minimum within each time step. The mean of the steps differs from the ECA&D ATBD,
+      which builds the daily mean temperature as ``(TX + TN) / 2``.
+   -  One warning per call names the time step, the aggregation and the arguments that
+      change it. The aggregation is recorded in the ``history`` attribute and in the
+      provenance.
+   -  To keep the time steps (the previous behaviour), pass the new keyword-only argument
+      ``aggregation_frequency="timestep"``. For a standard index it still raises for
+      the indices that are guarded against sub-daily input. A generic index also accepts
+      a fixed target frequency such as ``"6h"`` and the new ``aggregation_method``
+      (``"max"``, ``"min"``, ``"mean"``, ``"sum"``), which is required to aggregate a
+      variable that has no standard aggregation.
+   -  A day with a missing time step is missing by default. The new keyword-only
+      ``aggregation_min_valid_fraction`` (default 1) sets the minimum fraction of valid steps
+      of a day. Percentile thresholds and base periods are computed from the daily
+      values, per day of year.
+   -  A generic index on a variable that is not a temperature variable (precipitation,
+      wind, sunshine, humidity...) is not changed yet: it keeps computing on the time
+      steps unless ``aggregation_method`` is given. Their standard aggregation comes
+      later.
+   -  The 16 indices that use the temperature variables only and were guarded against
+      sub-daily input (TG90p, TN90p, TX90p, TG10p, TN10p, TX10p, WSDI, CSDI, HI, BEDD,
+      vDTR, GSL and the DCSC TX10, TX90, TN10 and TN90) are no longer guarded, see
+      :ref:`sub_daily_input`. The 16 indices that use precipitation still raise the
+      error. Daily input is unchanged.
+
+-  [Behaviour change] Sub-daily input to the indices that are defined on daily values now
+   raises an ``InvalidIcclimArgumentError`` instead of silently returning step-based
+   numbers (issue #407). First affected version: not measured.
+
+   -  The error names the index and the detected time step, and asks to aggregate the data
+      to daily first (for example with ``da.resample(time="1D").mean()``, ``.max()``,
+      ``.min()`` or ``.sum()``, as appropriate for the variable). It is a temporary guard:
+      each index will later adapt to the source frequency.
+   -  Measured on a daily series repeated 8 times as 3-hourly, these indices gave different
+      numbers from the daily input: TG90p, TN90p, TX90p, TG10p, TN10p, TX10p, WSDI, CSDI,
+      CD, CW, WD, WW, RX5day, PRCPTOT, HI, BEDD, vDTR, R75p, R95p, R99p, R75pTOT, R95pTOT,
+      R99pTOT, the DCSC TX10, TX90, TN10, TN90, PQ90, PQ99, R99 and PFL90, and GSL failed
+      with "More than 1 instance of date ...". 32 indices are guarded in all.
+   -  The percentile of a raw sub-daily series is computed over the steps, not over the
+      daily values (the wet-day minimum of 1 mm/day is also applied to the steps), so the
+      thresholds of R75p, R95p, R99p, PQ90, PQ99 and the other precipitation percentile
+      indices differ from the daily ones.
+   -  Daily input is unchanged for every ECA&D and DCSC index (values identical to the
+      previous version), and so is sub-daily input to the other indices.
+
+-  [Fix] Sub-daily input on a cftime time axis (the ``noleap``, ``360_day``, ``all_leap``
+   and ``julian`` calendars, or the standard calendar read with ``use_cftime=True``) no
+   longer fails with ``ValueError: [icclim] Unable to infer frequency`` (issue #407).
+   First affected version: not measured.
+
+   -  Before: the sampling frequency of the input was inferred with pandas, which cannot
+      build a date range from a cftime start, so every index failed on 1h, 3h, 6h and
+      12h cftime input. Daily cftime input and sub-daily input with a pandas time axis
+      were not affected. A series whose time steps are not regular (for example repeated
+      time steps) still raises the same error.
+
+-  [Fix] ``out_unit="%"`` on ``count_occurrences`` (and the indices built on it) now divides
+   the count by the number of time steps the period contains in the calendar and at the
+   source frequency of the data (issues #351 and #407). First affected version: not measured.
+
+   -  Before: a custom season (``slice_mode=["season", [1, 2, 3]]``) was divided by the
+      length of a year (``[1, 2, 3]`` gave 4.92 where 19.78 is right), the DJF season that
+      starts the year before a leap year was divided by 91 instead of 90, and hourly or
+      sub-daily data were divided by a number of days (391.8 for 1434 hours of a year, 16.3
+      is right).
+   -  The denominator is nominal, as before: an incomplete period at the edge of the data is
+      still divided by the steps of the full period, and still gives NaN unless
+      ``allow_missing_periods=True``. The values that were already right (year, month
+      and the fixed seasons of daily data in the standard and noleap calendars) are unchanged.
+
+-  [Behaviour change] The percentile bootstrap with ``only_leap_years=True`` gives
+   different counts for the years of the base period (they were wrong, and zero for some
+   of them), and the compiled path handles it (issue #755). This also fixes the counts of
+   the issue: the years of the base period that are not leap years were counted as 0.
+   The counts of the years of the base period change a lot (see below); the years
+   outside of the base period are unchanged.
+
+   -  Before: the bounds of the base period of a percentile threshold were built from
+      the leap years only, so with ``base_period_time_range=("1990-01-01",
+      "1999-12-31")`` they were 1992-01-01 to 1996-12-31. Every path (compiled,
+      reference and exact) then used all the years inside these bounds as the sample
+      of the replicates, including the years that are not leap years, whereas the
+      percentiles were computed from the leap years. The years of the base period
+      after the last leap year were not bootstrapped, and the others were replaced by
+      replicates of years that are not in the sample of the percentile. The compiled
+      path was switched off for ``only_leap_years`` (it ran the exact path).
+   -  Measured on synthetic data (one value per year, 100 degC except 1992=10, 1996=20,
+      2000=30, 2004=40 and 2008=50, ``> 90 doy_per`` and a window of 1 day, study
+      period and base period 1990-1999, yearly count): 365, 365, 0, 0, 0, 0, 0, 365, 365,
+      365 before, 365, 365, 0, 365, 365, 365, 366, 365, 365, 365 now (the expected
+      values of an independent calculation: each leap year replaced by the other leap
+      years, the other years using the nominal thresholds). On random daily data (seasonal
+      cycle, float32, window of 5 days, 2 years before the base period and 3 after,
+      yearly count, 90th percentile), the counts of the years of the base period change
+      for all the leap years (by up to 13.2 days for a base of 1990-1999 with 2 leap
+      years, 5.3 days with 5 leap years, 6.1 days with 8 leap years) and for 38 %, 80 %
+      and 88 % of the other years of the base period (by up to 8.5, 4.6 and 7.6 days);
+      the years outside of the base period are identical. The counts of the years of
+      the base period that were wrong or zero before are therefore expected to change
+      by several days, not by rounding.
+   -  Now: the bounds of the base period are not narrowed to the leap years, and the
+      sample of the percentiles and of the replicates is the set of the leap years of
+      the base period (``PercentileThreshold.bootstrap_sample_years``). Each leap year
+      of the base period is replaced by each of the other leap years. The years of the
+      base period that are not in the sample are handled like the years outside of the
+      base period: nominal thresholds and no replicate. With a single leap year in the
+      base period there is no replicate and the counts use the nominal thresholds. A
+      base period without any leap year is an error ("No leap year in current dataset")
+      on all the paths, as before. The compiled path handles ``only_leap_years``: it
+      builds its sample from the leap years, and the compiled, reference and exact paths
+      agree (relative difference below 1e-12 on the averages, which are summed in
+      another order; the reference and exact paths are identical).
+
+-  [Doc] The page "What is a climate index" describes the indices as they are computed
+   and lists the 66 indices of the registry.
+
 -  [Behaviour change] The reference and the exact percentile bootstrap paths compute the
    percentiles of the replicates with the circular window of icclim, as the compiled
    path does (issue #756, first part). The compiled path is unchanged.
@@ -110,7 +238,7 @@ Unreleased
       -  the values are bit for bit identical (0 differing values in the three cases);
       -  the peak memory is similar (1.84 to 1.93 GiB).
 
-      Measured on synthetic data (random daily float32 series with a seasonal cycle, an
+   -  Measured on synthetic data (random daily float32 series with a seasonal cycle, an
       8 x 8 grid, study period 10 years longer than the base period, 4 core machine,
       ``TX90p``-style yearly count, time of the compiled kernel, old / new):
 
@@ -199,8 +327,6 @@ Unreleased
       indices) uses the new percentile; the other bootstrap kernels only get the new
       loop order. ``ICCLIM_BOOTSTRAP_PERCENTILE=reference`` selects the previous count
       kernel.
-   -  Known: with ``only_leap_years`` the compiled path is not used, the computation
-      falls back to another path and is not faster (issue #755).
 
 -  [Fix] In-base years of the percentile count indices are averaged over the bootstrap
    replicates instead of being cast to boolean (issue #753).

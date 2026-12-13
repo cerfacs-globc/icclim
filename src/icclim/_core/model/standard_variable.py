@@ -35,6 +35,10 @@ class StandardVariable(Hashable):
         A list of aliases for the variable.
     default_units : str
         The default units of the variable.
+    daily_aggregation : str | None
+        How the sub-daily values of one UTC calendar day are reduced to the daily value
+        that the indices are defined on: ``"max"``, ``"min"``, ``"mean"`` or ``"sum"``.
+        ``None`` when icclim does not define an aggregation for this variable (yet).
     """
 
     short_name: str
@@ -42,6 +46,7 @@ class StandardVariable(Hashable):
     long_name: str
     aliases: list[str]
     default_units: str
+    daily_aggregation: str | None = None
 
     def __hash__(self) -> int:
         """Build the hash of the StandardVariable object."""
@@ -98,6 +103,7 @@ class StandardVariableRegistry(Registry[StandardVariable]):
             "tasmidpoint",
         ],
         default_units="degree_Celsius",
+        daily_aggregation="mean",
     )
     TAS_MIN = StandardVariable(
         short_name="tn",
@@ -116,6 +122,7 @@ class StandardVariableRegistry(Registry[StandardVariable]):
             "minT",
         ],
         default_units="degree_Celsius",
+        daily_aggregation="min",
     )
     TAS_MAX = StandardVariable(
         short_name="tx",
@@ -134,6 +141,7 @@ class StandardVariableRegistry(Registry[StandardVariable]):
             "maxT",
         ],
         default_units="degree_Celsius",
+        daily_aggregation="max",
     )
     HURS = StandardVariable(
         short_name="hurs",
@@ -275,9 +283,6 @@ class StandardVariableRegistry(Registry[StandardVariable]):
         aliases=["dd"],
         default_units="degree",
     )
-    # TODO @bzah: add tier1 and tier2 aliases from cmip6/cordex
-    # https://docs.google.com/spreadsheets/d/1qUauozwXkq7r1g-L4ALMIkCNINIhhCPx/edit?rtpof=true&sd=true#gid=1672965248
-    # https://github.com/cerfacs-globc/icclim/issues/289
 
     @staticmethod
     def get_item_aliases(item: StandardVariable) -> list[str]:

@@ -45,6 +45,8 @@ DEFAULT_ARGS = {
     "completeness": None,
     "allow_missing_periods": None,
     "allow_partial_final_period": False,
+    "aggregation_frequency": "daily",
+    "aggregation_min_valid_fraction": 1.0,
 }
 
 # user_index is deprecated (issue #719): these tests exercise the legacy bridge and
@@ -227,6 +229,14 @@ def test_custom_index(index_fun_mock: MagicMock) -> None:
     expected_args = user_index_args.copy()
     if "bootstrap" not in inspect.signature(icclim.custom_index).parameters:
         expected_args.pop("bootstrap", None)
+    parameters = inspect.signature(icclim.custom_index).parameters
+    for name, default in (
+        ("aggregation_frequency", "daily"),
+        ("aggregation_method", None),
+        ("aggregation_min_valid_fraction", 1.0),
+    ):
+        if name in parameters:
+            expected_args[name] = default
     index_fun_mock.assert_called_with(**expected_args)
 
 

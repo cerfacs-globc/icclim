@@ -691,7 +691,7 @@ def compute_doy_percentile_bootstrap_union_mask_eager(
             nominal_percentile > floor,
             floor,
         )
-    overlap = loaded_study.sel(time=slice(*reference_sample.climatology_bounds))
+    overlap = reference_sample.reference_sample
     bootstrap_freq = _get_bootstrap_freq(freq)
     overlap_groups = overlap.resample(time=bootstrap_freq).groups
     study_groups = loaded_study.resample(time=bootstrap_freq).groups

@@ -15,7 +15,6 @@ Submodules
    :titlesonly:
    :maxdepth: 1
 
-   cf_calendar/index.rst
    global_metadata/index.rst
    icclim_types/index.rst
    in_file_dictionary/index.rst

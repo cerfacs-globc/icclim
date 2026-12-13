@@ -147,6 +147,12 @@ def build_bootstrap_reference_sample(
     )
     climatology_bounds = threshold.climatology_bounds(loaded_study)
     reference_sample = loaded_study.sel(time=slice(*climatology_bounds))
+    sample_years = threshold.bootstrap_sample_years(loaded_study)
+    if sample_years is not None:
+        # only_leap_years: the replicates are built from the leap years of the base
+        reference_sample = reference_sample.sel(
+            time=reference_sample.time.dt.year.isin(sample_years)
+        )
     threshold_floor = _threshold_min_value_in_reference_units(
         threshold,
         reference_sample,

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -35,8 +37,17 @@ def test_every_builtin_percent_branch_scales_to_100(
         dims="time",
         coords={"time": [pd.Timestamp(timestamp)]},
     )
+    daily = xr.DataArray(
+        np.zeros(3 * 365),
+        dims="time",
+        coords={"time": pd.date_range("2000-07-01", periods=3 * 365, freq="D")},
+    )
+    climate_var = SimpleNamespace(
+        studied_data=daily,
+        source_frequency=FrequencyRegistry.DAY,
+    )
 
-    result = _to_percent(counts, frequency)
+    result = _to_percent(counts, frequency, climate_var)
 
     np.testing.assert_allclose(result.values, [100.0])
 

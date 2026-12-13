@@ -1291,7 +1291,7 @@ def _optimized_count_path_blocker(
 
 def _optimized_threshold_path_blocker(
     study: DataArray,
-    threshold_spec: PercentileThreshold,
+    threshold_spec: PercentileThreshold,  # noqa: ARG001
     output_frequency: str,
     *,
     allow_cftime: bool = False,
@@ -1303,10 +1303,6 @@ def _optimized_threshold_path_blocker(
                 allow_cftime=allow_cftime,
             ),
             "calendar_requires_exact_tiled_bootstrap",
-        ),
-        (
-            threshold_spec.only_leap_years,
-            "only_leap_years_requires_exact_tiled_bootstrap",
         ),
         (
             not _is_optimized_bootstrap_frequency(study, output_frequency),
