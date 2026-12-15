@@ -6,6 +6,28 @@
 Unreleased
 **********
 
+-  [Fix] The output file that icclim writes with ``out_file`` no longer hangs with xarray
+   before 2026.12.0 (xarray issue GH11622). In those releases ``CombinedLock`` removes
+   duplicate locks with ``tuple(set(locks))``, so a reader and a writer can take the netCDF-C
+   and HDF5 locks in opposite orders (read in the xarray sources for every release from
+   2024.11.0, the oldest xarray supported by icclim, to 2026.9.0). xarray 2026.12.0 sorts the
+   locks and requires Python 3.12 or newer, so Python 3.11 has no fixed xarray. First affected
+   version: not measured.
+
+   -  Measured on Kraken (2026-12-10 to 2026-12-12), writing a dask-backed result with
+      ``to_netcdf`` from a netCDF4-backed input with the default threaded scheduler: 12 stalls
+      in 58 runs on the harness call, 1 stall in 20 runs of icclim's own ``out_file`` path, and
+      2 stalls in 10 runs of the ``provenance_out`` real-data case on master (36 threads waiting
+      in ``xarray/backends/locks.py``, frozen at about 1.7 GB read). The synchronous scheduler
+      stalled 0 times in all workloads, with identical outputs. Median time ratio
+      synchronous/default: 1.03 (reading-bound, dataset input), 1.21 (reading-bound, path-string
+      input), 1.03 (CPU-bound TX90p).
+   -  Now: with xarray before 2026.12.0, icclim runs its own write with dask's synchronous
+      scheduler, only when the result is dask-backed and no dask scheduler or distributed
+      client was chosen by the user. The dask configuration is restored after the write and one
+      INFO line is logged. Users who write the result themselves are not affected: see the
+      workarounds in the dask how-to page.
+
 -  [Behaviour change] Sub-daily input (a time step finer than one day, such as hourly or
    3-hourly data) to the indices that use temperature variables (``tas``, ``tasmax``,
    ``tasmin``) is now aggregated to daily values by default, for the ECA&D and DCSC
