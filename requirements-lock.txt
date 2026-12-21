@@ -180,7 +180,7 @@ nodeenv==1.10.0
     # via pre-commit
 numba==0.62.1
     # via xclim
-numcodecs==0.16.5
+numcodecs==0.16.6
     # via
     #   icclim (pyproject.toml)
     #   zarr
