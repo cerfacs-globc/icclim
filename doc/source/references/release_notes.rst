@@ -6,6 +6,18 @@
 Unreleased
 **********
 
+-  [Fix] Compiled bootstrap ``deficit`` applies ``threshold_min_value``
+   to mask days below the floor (PR #764).
+
+   -  Before: on the compiled bootstrap path, days below ``threshold_min_value``
+      stayed in ``mean_threshold - study``, so ``deficit`` with a floor was too large
+      (the reference and exact paths masked them).
+   -  Measured (7.5.1): on the regression test case (183 wet days at 5 mm/day, 182 dry days,
+      threshold 10 mm/day, ``threshold_min_value="1 mm/day"``), the compiled path
+      gave 2735 against 915 on the reference path.
+   -  Now: the compiled path masks days below the floor before adding daily
+      deficits, matching the reference and exact paths.
+
 -  [Fix] The output file that icclim writes with ``out_file`` no longer hangs with xarray
    before 2026.12.0 (xarray issue GH11622). In those releases ``CombinedLock`` removes
    duplicate locks with ``tuple(set(locks))``, so a reader and a writer can take the netCDF-C
