@@ -11,22 +11,26 @@ A convenience function `indices` is also exposed to compute multiple indices at 
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import inspect
 import json
+import logging
 import operator
 import os
 import sys
 import time
 import warnings
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from functools import reduce
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, Union
 from warnings import catch_warnings, simplefilter, warn
 
+import dask
 import numpy as np
 import xarray as xr
+from packaging.version import Version
 
 from icclim import provenance
 from icclim._core.climate_variable import (
@@ -89,6 +93,7 @@ if TYPE_CHECKING:
 SliceMode = Union[str, Sequence[str], "Frequency", "FrequencyLike"]
 
 log: IcclimLogger = IcclimLogger.get_instance(VerbosityRegistry.LOW)
+_logger = logging.getLogger(__name__)
 
 HISTORY_CF_KEY = "history"
 SOURCE_CF_KEY = "source"
@@ -1808,11 +1813,79 @@ def _write_output_file(
         input_time_encoding,
         netcdf_version,
     )
-    result_ds.to_netcdf(
-        file_path,
-        format=netcdf_version.name,
-        encoding=encoding,
+    with _synchronous_scheduler_if_xarray_lock_issue(result_ds):
+        result_ds.to_netcdf(
+            file_path,
+            format=netcdf_version.name,
+            encoding=encoding,
+        )
+
+
+# First xarray release in which CombinedLock acquires its locks in a fixed order.
+_XARRAY_LOCK_FIX_VERSION = "2026.12.0"
+
+
+def _user_chose_dask_scheduler() -> bool:
+    """
+    Tell whether the user already selected a dask scheduler.
+
+    This is the case when a scheduler or a pool is set in the dask configuration
+    (``dask.config.set(scheduler=...)``, also used by ``dask.config.set(pool=...)``
+    and by dask-distributed when it registers a client) or when a distributed
+    client is active.
+    """
+    if dask.config.get("scheduler", None) is not None:
+        return True
+    if dask.config.get("pool", None) is not None:
+        return True
+    if "distributed" in sys.modules:
+        try:
+            sys.modules["distributed"].get_client()
+        except ValueError:
+            return False
+        return True
+    return False
+
+
+@contextlib.contextmanager
+def _synchronous_scheduler_if_xarray_lock_issue(
+    result_ds: xr.Dataset,
+) -> Iterator[None]:
+    """
+    Run the enclosed write with dask's synchronous scheduler when needed.
+
+    Workaround for xarray issue GH11622: before xarray 2026.12.0, ``CombinedLock``
+    deduplicates its locks in an arbitrary order, so a threaded dask computation
+    that reads a netCDF4-backed input while writing a netCDF output can deadlock
+    (the netCDF-C and HDF5 locks are taken in opposite orders by a reader and a
+    writer). The synchronous scheduler runs one task at a time and cannot hit it.
+
+    It is applied only when xarray is older than the fix, when the result is
+    dask-backed and when the user has not chosen a dask scheduler. The previous
+    dask configuration is restored on exit, also on an exception. It changes
+    how the write is scheduled, not the values written.
+    """
+    xarray_version = Version(xr.__version__)
+    fix_version = Version(_XARRAY_LOCK_FIX_VERSION)
+    is_dask_backed = any(
+        variable.chunks is not None for variable in result_ds.variables.values()
     )
+    if (
+        xarray_version >= fix_version
+        or not is_dask_backed
+        or _user_chose_dask_scheduler()
+    ):
+        yield
+        return
+    _logger.info(
+        "Writing the output file with the dask synchronous scheduler because of "
+        "an xarray lock problem (xarray GH11622) present in xarray %s, "
+        "fixed in xarray %s.",
+        xr.__version__,
+        _XARRAY_LOCK_FIX_VERSION,
+    )
+    with dask.config.set(scheduler="synchronous"):
+        yield
 
 
 def _build_output_encoding(

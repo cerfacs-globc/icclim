@@ -972,6 +972,54 @@ Idle threads
 |  In that case, you can simply reduce the number of thread in Client
    configuration with ``Client(n_workers=1, threads_per_worker=4)``.
 
+.. _dask_write_lock:
+
+*****************************************************
+ Writing a netCDF result from a threaded computation
+*****************************************************
+
+With xarray before 2026.12.0, writing a netCDF result computed by dask
+with the default threaded scheduler can hang (xarray issue GH11622). The
+reading and the writing threads can take the netCDF-C and HDF5 locks in
+opposite orders, so every thread ends up waiting. The computation then
+stays frozen without any error message. It happens when the input is
+read from netCDF4 files and the result is written with ``to_netcdf``.
+
+What icclim does for its own write
+==================================
+
+When ``out_file`` is given, icclim writes the result itself. If the
+installed xarray is older than 2026.12.0, the result is dask-backed and
+you have not chosen a dask scheduler, icclim runs that write with
+``dask.config.set(scheduler="synchronous")`` and restores the dask
+configuration afterwards. An INFO log line tells when this happens. The
+computed values are not affected. icclim considers that you chose a
+scheduler when a scheduler or a pool is set in the dask configuration, or
+when a ``distributed`` client is active: in those cases icclim does not
+change anything.
+
+If you write the result yourself
+================================
+
+icclim does not change the write you do yourself with ``to_netcdf``. With
+xarray before 2026.12.0, use one of these workarounds:
+
+.. code:: python
+
+   import dask
+
+   result = icclim.index(in_files="data.nc", index_name="SU")
+
+   # 1. write with the synchronous scheduler
+   with dask.config.set(scheduler="synchronous"):
+       result.to_netcdf("output.nc")
+
+   # 2. or compute the result before writing it
+   result.compute().to_netcdf("output.nc")
+
+xarray 2026.12.0 or newer fixes the problem. It requires Python 3.12 or
+newer, so there is no fixed xarray for Python 3.11.
+
 ************
  Conclusion
 ************
